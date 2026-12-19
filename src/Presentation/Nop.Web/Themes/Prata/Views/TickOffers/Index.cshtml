@@ -1,0 +1,49 @@
+@using Nop.Core
+@using System.Text.Json
+@using System.Globalization
+@inject Nop.Core.IWorkContext tickContext
+@inject Nop.Services.Discounts.IDiscountService tickDiscounts
+@inject Nop.Services.Catalog.IProductService tickProducts
+@{
+    Layout = "_Root.Head";
+    var ar = (await tickContext.GetWorkingLanguageAsync()).Rtl;
+    string L(string en, string arabic) => ar ? arabic : en;
+    NopHtml.AddTitleParts(L("TICK offers", "عروض تيك"));
+    NopHtml.AppendPageCssClassParts("tick-editorial-page");
+    using var catalog = JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "App_Data", "tick-catalog.json")));
+    var offer = (await tickDiscounts.GetAllDiscountsAsync(couponCode: "TICKSELECT")).FirstOrDefault();
+    var now = DateTime.UtcNow;
+    var active = offer != null && (!offer.StartDateUtc.HasValue || offer.StartDateUtc <= now)
+        && (!offer.EndDateUtc.HasValue || offer.EndDateUtc >= now);
+    var offerProducts = active ? await tickProducts.GetProductsWithAppliedDiscountAsync(offer.Id) : null;
+}
+<div class="te-site" dir="@(ar ? "rtl" : "ltr")">
+@await Html.PartialAsync("_TickHeader")
+<main class="te-offers-page">
+@if (active && offerProducts.Count > 0)
+{
+    <p>@L("Use coupon","استخدم القسيمة") <strong>@offer.CouponCode</strong> · @offer.DiscountPercentage.ToString("0")%</p>
+<section class="te-offer-products" id="selected-offers">
+<h2>@L("Watches in this offer","الساعات المشمولة بالعرض")</h2>
+<div class="te-offer-grid">
+@foreach (var product in offerProducts)
+{
+    var entry = catalog.RootElement.EnumerateArray().FirstOrDefault(item => item.GetProperty("Id").GetInt32() == product.Id);
+    if (entry.ValueKind == JsonValueKind.Undefined) continue;
+    <a class="te-product" href="@entry.GetProperty("Url").GetString()">
+        <div class="te-product-image"><img src="@entry.GetProperty("Image").GetString()" alt="@product.Name" loading="lazy" /></div>
+        <span class="te-offer-tag">@offer.DiscountPercentage.ToString("0")% @L("off","خصم")</span>
+        <h3>@product.Name.Split('|')[0].Trim()</h3><p>@product.Price.ToString("0.00", CultureInfo.InvariantCulture) JOD</p>
+    </a>
+}
+</div>
+</section>
+}
+else
+{
+    <h1>@L("No active offers","لا توجد عروض نشطة")</h1>
+    <a href="/all-watches">@L("Browse watches","تصفح الساعات")</a>
+}
+</main>
+@await Html.PartialAsync("_TickFooter")
+</div>

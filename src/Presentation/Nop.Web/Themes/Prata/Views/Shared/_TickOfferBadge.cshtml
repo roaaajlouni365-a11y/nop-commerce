@@ -1,0 +1,17 @@
+@model int
+@using Nop.Core.Domain.Discounts
+@inject Nop.Services.Catalog.IProductService products
+@inject Nop.Services.Discounts.IDiscountService discounts
+@inject Nop.Core.IWorkContext context
+@{
+    var product = await products.GetProductByIdAsync(Model);
+    var applied = product == null ? null : (await discounts.GetAppliedDiscountsAsync(product))
+        .FirstOrDefault(d => d.IsActive && d.CouponCode == "TICKSELECT"
+            && (!d.StartDateUtc.HasValue || d.StartDateUtc <= DateTime.UtcNow)
+            && (!d.EndDateUtc.HasValue || d.EndDateUtc >= DateTime.UtcNow));
+    var rtl = (await context.GetWorkingLanguageAsync()).Rtl;
+}
+@if (applied != null)
+{
+    <span class="te-offer-tag te-card-offer">@applied.DiscountPercentage.ToString("0")% @(rtl ? "خصم" : "off")</span>
+}

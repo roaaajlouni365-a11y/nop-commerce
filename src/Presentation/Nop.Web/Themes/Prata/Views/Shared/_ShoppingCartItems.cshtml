@@ -1,0 +1,238 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ShoppingCartModel
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Media
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject MediaSettings mediaSettings
+
+<div class="table-wrapper mb-30">
+    <table class="cart">
+        <colgroup>
+            <col />
+            @if (Model.IsEditable)
+            {
+                <col class="colwidth1" />
+            }
+        </colgroup>
+      
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                   <td class="product">
+                        <div class="item-content-wrapper">
+                        @if (Model.ShowProductImages)
+                        {
+                            <a class="product-picture" href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))">
+                                <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl" title="@item.Picture.Title" width="@mediaSettings.CartThumbPictureSize" height="120"/>
+                                @* Checkout page quantity *@
+                                <div class="quantity">
+                                    @if (!Model.IsEditable)
+                                    {
+                                        @item.Quantity
+                                    }
+                                </div>
+                            </a>
+                        }
+                        <div class="flex-grow">
+                        <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }))" class="product-name mb-2 d-block">@item.ProductName</a>
+                        @if (Model.ShowSku)
+                        {
+                            <div class="sku mb-2">
+                                <label class="td-title">@T("ShoppingCart.SKU"):</label>
+                                <span class="sku-number">@item.Sku</span>
+                            </div>
+                        }
+                        @if (Model.ShowVendorName)
+                        {
+                        <div class="vendor mb-2">
+                            <label class="td-title">@T("ShoppingCart.VendorName"):</label>
+                            <span class="vendor-name">@item.VendorName</span>
+                        </div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                        {
+                            <div class="attributes mb-2">
+                                @Html.Raw(item.AttributeInfo)
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.RecurringInfo))
+                        {
+                            <div class="recurring-info mb-2">
+                                @Html.Raw(item.RecurringInfo)
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.RentalInfo))
+                        {
+                            <div class="rental-info mb-2">
+                                @Html.Raw(item.RentalInfo)
+                            </div>
+                        }
+                        @if (Model.IsEditable && item.AllowItemEditing)
+                        {
+                            var editCartItemUrl = await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = item.ProductSeName }, webHelper.GetCurrentRequestProtocol());
+                            editCartItemUrl = webHelper.ModifyQueryString(editCartItemUrl, "updatecartitemid", item.Id.ToString());
+                            <div class="edit-item mb-2">
+                                <a href="@editCartItemUrl">@T("Common.Edit")</a>
+                            </div>
+                        }
+                        @if (item.Warnings.Count > 0)
+                        {
+                            <div class="message-error mb-2">
+                                <ul>
+                                    @foreach (var warning in item.Warnings)
+                                    {
+                                        <li>@Html.Raw(warning)</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        <div class="d-flex gap-2 flex-wrap mb-2">
+                              @* cart price *@
+                              <div class="unit-price">
+                                    <label class="td-title d-none">@T("ShoppingCart.UnitPrice"):</label>
+                                    <span class="product-unit-price">@item.UnitPrice</span>
+                              </div>
+                              @* cart page quantity *@
+                              <div class="quantity d-flex gap-2 product-item-line">
+                                    <label class="td-title" for="itemquantity@(item.Id)">@T("ShoppingCart.Quantity"):</label>
+                                    @if (Model.IsEditable)
+                                    {
+                                        if (item.AllowedQuantities.Count > 0)
+                                        {
+                                            <select name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" class="qty-dropdown">
+                                                @foreach (var qty in item.AllowedQuantities)
+                                                {
+                                                    <option selected="@qty.Selected" value="@qty.Value">@qty.Value</option>
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <div class="product-quantity quantity-selector d-flex">
+                                                    <button type="button" aria-label="Decrease quantity" class="quantity down quantity-selector-button d-flex justify-content-center align-items-center" id="quantity-down-@(item.Id)">
+                                                        <svg focusable="false" width="10" height="2" class="icon icon--minus-big" viewBox="0 0 10 2">
+                                                            <path fill="currentColor" d="M0 0h10v2H0z"></path>
+                                                        </svg>
+                                                    </button>       
+                                                    <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" type="text" value="@(item.Quantity)" class="qty-input" aria-label="@T("ShoppingCart.Quantity")" onchange="$('#updatecart').trigger('click');" />
+                                                    <button type="button" aria-label="Increase quantity" class="quantity up quantity-selector-button d-flex justify-content-center align-items-center" id="quantity-up-@(item.Id)">
+                                                        <svg focusable="false" width="10" height="10" class="icon icon--plus-big" viewBox="0 0 10 10">
+                                                            <path fill-rule="evenodd" clip-rule="evenodd" d="M4 6v4h2V6h4V4H6V0H4v4H0v2h4z" fill="currentColor"></path>
+                                                        </svg>
+                                                    </button>       
+                                           </div>
+                                            <script asp-location="Footer">
+                                                                    $(function() {
+                                                                        $('#quantity-up-@(item.Id)').on('click', () => changeQuantity_@(item.Id)(1, true));
+                                                                        $('#quantity-down-@(item.Id)').on('click', () => changeQuantity_@(item.Id)(-1, true));
+                                                                        $('#itemquantity@(item.Id)').on('keydown', (e) => {
+                                                                            switch (e.key) {
+                                                                                case 'ArrowUp':
+                                                                                    changeQuantity_@(item.Id)(1)
+                                                                                    break;
+                                                                                case 'ArrowDown':
+                                                                                    changeQuantity_@(item.Id)(-1)
+                                                                                    break;
+                                                                                default:
+                                                                                    break;
+                                                                            }
+                                                                        })
+
+                                                                    });
+
+                                                                    function changeQuantity_@(item.Id)(amount, triggerChange) {
+                                                                        var input = $(document).find('#itemquantity@(item.Id)');
+                                                                        var oldValue = parseInt(input.val());
+                                                                        var amountValue = parseInt(amount);
+                                                                        var newVal = oldValue + amountValue;
+                                                                        input.val(newVal > 0 ? newVal.toString() : '0');
+
+                                                                        if (triggerChange)
+                                                                            input.trigger("change");
+                                                                    }
+                                            </script>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="product-quantity">@item.Quantity</span>
+                                    }
+                                 </div>
+                             </div>
+                              <div class="subtotal">
+                                    <label class="td-title d-none">@T("ShoppingCart.ItemTotal"):</label>
+                                    <span class="product-subtotal"><b>@item.SubTotal</b></span>
+                                    @if (Model.ShowItemDiscount && !string.IsNullOrEmpty(item.Discount))
+                                    {
+                                        <div class="discount mt-2">
+                                            @T("ShoppingCart.ItemYouSave", item.Discount)
+                                        </div>
+                                        if (item.MaximumDiscountedQty.HasValue)
+                                        {
+                                            <div class="discount-additional-info mt-2">
+                                                @T("ShoppingCart.MaximumDiscountedQty", item.MaximumDiscountedQty.Value)
+                                            </div>
+                                        }
+                                    }
+                             </div>
+                         </div>
+                               @* checkout price *@
+                            <div class="unit-price checkout-price">
+                                <label class="td-title d-none">@T("ShoppingCart.UnitPrice"):</label>
+                                <span class="product-unit-price">@item.UnitPrice</span>
+                            </div>
+                        </div>
+                    </td>
+                    @if (Model.IsEditable)
+                    {
+                        <td class="remove-from-cart">
+                            @if (item.DisableRemoval)
+                            {
+                                <text>&nbsp;</text>
+                            }
+                            else
+                            {
+                                <input type="checkbox" name="removefromcart" id="removefromcart@(item.Id)" value="@(item.Id)" aria-label="@T("ShoppingCart.Remove")" />
+                                <button type="button" name="updatecart" class="remove-btn bg-transparent border-0" aria-labelledby="removefromcart@(item.Id)" onclick="$('#removefromcart@(item.Id)').attr('checked', true); $('#updatecart').trigger('click');">
+                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x">
+                                                            <path d="M18 6L6 18"></path>
+                                                            <path d="M6 6l12 12"></path>
+                                     </svg>
+
+                                </button>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

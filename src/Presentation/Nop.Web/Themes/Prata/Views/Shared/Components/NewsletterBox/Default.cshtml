@@ -1,0 +1,163 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model NewsLetterBoxModel
+<div class="newsletter" role="form">
+    <h2 class="title">
+        @T("Newsletter.Title")
+    </h2>
+    <div class="newsletter-subscribe" id="newsletter-subscribe-block">
+        <div class="newsletter-email mb-2">
+            <input asp-for="NewsLetterEmail" id="newsletter-email" class="newsletter-subscribe-text input__field" aria-label="@T("Newsletter.Subscribe")" />
+            <label for="newsletter-email" class="input__label">Your e-mail</label>
+            <button type="button" id="newsletter-subscribe-button" class="newsletter-subscribe-button" title="@T(Model.AllowToUnsubscribe ? "Newsletter.Options.Send" : "Newsletter.Options.Subscribe")" aria-label="@T(Model.AllowToUnsubscribe ? "Newsletter.Options.Send" : "Newsletter.Options.Subscribe")">
+                <svg focusable="false" width="17" height="14" class="icon icon--nav-arrow-right  icon--direction-aware " viewBox="0 0 17 14">
+                    <path d="M0 7h15M9 1l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"></path>
+                </svg>
+            </button>
+            <span class="footer-msg-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="11" viewBox="0 0 13 11" fill="none">
+                    <path d="M12.5051 0.846191H0.896158C0.786699 0.84632 0.681763 0.88987 0.604379 0.967284C0.526995 1.0447 0.483486 1.14965 0.4834 1.25911V2.08979C0.4834 2.12807 0.524902 2.17199 0.558814 2.18976L6.66072 5.67511C6.67635 5.68404 6.69407 5.68866 6.71208 5.68851C6.73048 5.68856 6.74855 5.68365 6.7644 5.6743L12.6819 2.19315C12.7152 2.17458 12.8033 2.12548 12.8364 2.10288C12.8765 2.07558 12.9178 2.05088 12.9178 2.00195V1.25895C12.9177 1.14952 12.8742 1.04461 12.7968 0.967227C12.7194 0.889848 12.6145 0.84632 12.5051 0.846191ZM12.8663 3.34228C12.8504 3.33322 12.8324 3.32851 12.8141 3.32862C12.7959 3.32874 12.7779 3.33367 12.7622 3.34293L9.41342 5.31322C9.40007 5.32099 9.38865 5.33167 9.38 5.34447C9.37134 5.35726 9.36568 5.37183 9.36343 5.38711C9.36119 5.40239 9.3624 5.41798 9.367 5.43273C9.3716 5.44747 9.37946 5.46099 9.39 5.47228L12.7392 9.08262C12.7488 9.09305 12.7605 9.10136 12.7735 9.10703C12.7864 9.1127 12.8005 9.11561 12.8146 9.11557C12.842 9.11552 12.8682 9.10464 12.8876 9.08529C12.9069 9.06595 12.9178 9.03973 12.9178 9.01238V3.43191C12.9179 3.41375 12.9132 3.3959 12.9041 3.38016C12.8951 3.36443 12.882 3.35136 12.8663 3.34228ZM8.44838 5.97482C8.43248 5.95751 8.41112 5.94618 8.38788 5.94271C8.36463 5.93924 8.3409 5.94385 8.32064 5.95577L6.97837 6.7456C6.89973 6.79104 6.81062 6.81524 6.71979 6.81584C6.62897 6.81643 6.53955 6.7934 6.46032 6.74899L5.27905 6.07414C5.25998 6.06328 5.23795 6.05877 5.21614 6.06126C5.19434 6.06376 5.1739 6.07313 5.15777 6.08803L0.672016 10.2489C0.660256 10.2599 0.651227 10.2735 0.645648 10.2886C0.640069 10.3037 0.638095 10.3199 0.639884 10.3359C0.641672 10.3519 0.647172 10.3672 0.655947 10.3807C0.664722 10.3942 0.676528 10.4055 0.690425 10.4136C0.760187 10.4546 0.827527 10.4741 0.895997 10.4741H12.3862C12.4063 10.4742 12.426 10.4683 12.4428 10.4573C12.4596 10.4462 12.4728 10.4305 12.4807 10.412C12.4887 10.3936 12.4912 10.3733 12.4878 10.3535C12.4845 10.3337 12.4753 10.3154 12.4616 10.3007L8.44838 5.97482ZM4.17077 5.59582C4.18265 5.58483 4.19178 5.57121 4.19743 5.55604C4.20307 5.54088 4.20507 5.5246 4.20326 5.50852C4.20146 5.49244 4.19589 5.47701 4.18702 5.46348C4.17815 5.44995 4.16622 5.43869 4.1522 5.43062L0.637296 3.42302C0.62161 3.41412 0.60386 3.40949 0.585822 3.40959C0.567784 3.4097 0.55009 3.41454 0.534509 3.42363C0.518929 3.43272 0.506008 3.44574 0.497039 3.46139C0.488069 3.47704 0.483367 3.49477 0.4834 3.51281V8.78048C0.483286 8.8006 0.489074 8.82031 0.500048 8.83717C0.511022 8.85404 0.526699 8.86731 0.54514 8.87535C0.563581 8.8834 0.583976 8.88585 0.6038 8.88242C0.623624 8.87899 0.642007 8.86983 0.656675 8.85606L4.17077 5.59582Z" fill="white"></path>
+                </svg>
+            </span>
+           
+        </div>
+  
+        @if (Model.AllowToUnsubscribe)
+        {
+            <div class="options mb-2">
+                <span class="subscribe">
+                    <input id="newsletter_subscribe" type="radio" value="newsletter_subscribe" name="newsletter_block" checked="checked" />
+                    <label for="newsletter_subscribe">@T("Newsletter.Options.Subscribe")</label>
+                </span>
+                <span class="unsubscribe">
+                    <input id="newsletter_unsubscribe" type="radio" value="newsletter_unsubscribe" name="newsletter_block" />
+                    <label for="newsletter_unsubscribe">@T("Newsletter.Options.Unsubscribe")</label>
+                </span>
+            </div>
+        }
+        @if (Model.DisplayCaptcha)
+        {
+            <nop-captcha />
+        }
+        <div class="newsletter-validation">
+            <span id="subscribe-loading-progress" style="display: none;" class="please-wait">@T("Common.Wait")</span>
+            <span asp-validation-for="NewsLetterEmail"></span>
+        </div>
+    </div>
+    <div class="newsletter-result" id="newsletter-result-block"></div>
+    <script asp-location="Footer">        
+        async function getCaptchaToken(action, reCaptchaPublicKey, isReCaptchaV3) {
+            var recaptchaToken = '';
+            if (isReCaptchaV3) {
+                grecaptcha.ready(() => {
+                    grecaptcha.execute(reCaptchaPublicKey, { action: action }).then((token) => {
+                        recaptchaToken = token;
+                    });
+                });
+
+                while (recaptchaToken == '') {
+                    await new Promise(t => setTimeout(t, 100));
+                }
+            } else {
+                recaptchaToken = $('#newsletter-subscribe-block .captcha-box textarea[name="g-recaptcha-response"').val();
+            }
+            
+            return recaptchaToken;
+        }       
+
+        async function newsletter_subscribe(subscribe) {
+            var subscribeProgress = $("#subscribe-loading-progress");
+            subscribeProgress.show();
+            var captchaTok = '';
+            if (@Model.DisplayCaptcha.ToString().ToLowerInvariant() == true) {
+                captchaTok = await getCaptchaToken('SubscribeNewsletter', '@Model.ReCaptchaPublicKey', @Model.IsReCaptchaV3.ToString().ToLowerInvariant());
+            }
+            var postData = {
+                subscribe: subscribe,
+                email: $("#newsletter-email").val(),                
+                'g-recaptcha-response': captchaTok
+            };
+            addAntiForgeryToken(postData);
+            $.ajax({
+                cache: false,
+                type: "POST",
+                url: "@(Url.RouteUrl(NopRouteNames.Ajax.SUBSCRIBE_NEWSLETTER))",
+                data: postData,
+                success: function (data, textStatus, jqXHR) {
+                    $("#newsletter-result-block").html(data.Result);
+                    if (data.Success) {
+                        $('#newsletter-subscribe-block').hide();
+                        $('#newsletter-result-block').show();
+                    } else {
+                        $('#newsletter-result-block').fadeIn("slow").delay(2000).fadeOut("slow");
+                    }
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert('Failed to subscribe.');
+                },
+                complete: function (jqXHR, textStatus) {
+                    subscribeProgress.hide();
+                }
+            });
+        }
+
+        $(function() {
+            $('#newsletter-subscribe-button').on('click', function () {
+                @if (Model.AllowToUnsubscribe)
+                {
+                    <text>if ($('#newsletter_subscribe').is(':checked')) {
+                    newsletter_subscribe('true');
+                } else {
+                    newsletter_subscribe('false');
+                }</text>
+                }
+                else
+                {
+                    <text>newsletter_subscribe('true');</text>
+                }
+            });
+            $("#newsletter-email").on("keydown", function (event) {
+                if (event.keyCode == 13) {
+                    $("#newsletter-subscribe-button").trigger("click");
+                    return false;
+                }
+            });
+        });
+    </script>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.querySelector("#newsletter-email");
+
+        function updateFilledState() {
+            input.classList.toggle("is-filled", input.value.trim() !== "");
+        }
+
+        updateFilledState();
+
+        input.addEventListener("input", updateFilledState);
+        input.addEventListener("change", updateFilledState);
+    });
+</script>

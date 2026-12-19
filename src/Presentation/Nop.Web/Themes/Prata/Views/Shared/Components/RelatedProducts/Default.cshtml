@@ -1,0 +1,85 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model IList<ProductOverviewModel>
+@if (Model.Count > 0)
+{
+    <section class="related-products-grid product-grid mb-80">
+        <h2 class="title">
+            @T("Products.RelatedProducts")
+        </h2>
+        <div class="item-grid related-products-swiper swiper">
+            <div class="swiper-wrapper">
+                @foreach (var item in Model)
+                {
+                    <div class="swiper-slide">
+                        <div class="item-box">@await Html.PartialAsync("_ProductBox", item)</div>
+                    </div>
+                }
+            </div>
+            <div>
+                <div class="swiper-button-prev">
+                    <svg focusable="false" width="17" height="14" class="icon icon--nav-arrow-left  icon--direction-aware " viewBox="0 0 17 14">
+                        <path d="M17 7H2M8 1L2 7l6 6" stroke="currentColor" stroke-width="2" fill="none"></path>
+                    </svg>
+                </div>
+                <div class="swiper-button-next">
+                    <svg focusable="false"
+                         width="17"
+                         height="14"
+                         class="icon icon--nav-arrow-right"
+                         viewBox="0 0 17 14">
+                        <path d="M0 7h15M9 1l6 6-6 6"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              fill="none">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+    <script>
+        var swiper = new Swiper(".related-products-swiper", {
+        slidesPerView: 1.5,
+        spaceBetween: 24,
+
+        breakpoints: {
+        481: {
+        slidesPerView: 2.5
+        },
+        768: {
+        slidesPerView: 3 // tablet
+        },
+        1367: {
+        slidesPerView: 4 // desktop
+        }
+        },
+        navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev"
+        }
+        });
+    </script>
+}

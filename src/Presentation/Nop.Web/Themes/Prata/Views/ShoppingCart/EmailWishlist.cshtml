@@ -1,0 +1,81 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model WishlistEmailAFriendModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.WishlistEmailAFriend").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-email-a-friend-page");
+}
+<div class="page email-a-friend-page">
+    <div class="custom-container">
+        <div class="page-title">
+            <h1>@T("Wishlist.EmailAFriend.Title")</h1>
+        </div>
+        <div class="page-body maxwidth-6">
+            @if (Model.SuccessfullySent)
+            {
+                <div class="result text-center">
+                    @Model.Result
+                </div>
+            }
+            else
+            {
+                <form asp-route="@NopRouteNames.Standard.EMAIL_WISHLIST" method="post">
+                    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                    <section class="fieldset">
+                        <div class="form-fields">
+                            <div class="inputs">
+                                <input asp-for="FriendEmail" class="friend-email input-field"/>
+                                <label asp-for="FriendEmail" class="input-label"></label>
+                                <span asp-validation-for="FriendEmail"></span>
+                            </div>
+                            <div class="inputs">
+                                <input asp-for="YourEmailAddress" class="your-email input-field" />
+                                <label asp-for="YourEmailAddress" class="input-label"></label>
+                                <span asp-validation-for="YourEmailAddress"></span>
+                            </div>
+                            <div class="inputs">
+                                <textarea asp-for="PersonalMessage" class="personal-message input-field"></textarea>
+                                <label asp-for="PersonalMessage" class="input-label"></label>
+                                <span asp-validation-for="PersonalMessage"></span>
+                            </div>
+                            @if (Model.DisplayCaptcha)
+                            {
+                                <nop-captcha />
+                            }
+                        </div>
+                    </section>
+                    <section class="buttons">
+                        <button type="submit" name="send-email" class="button-1 send-email-a-friend-button w-100">@T("Wishlist.EmailAFriend.Button")</button>
+                    </section>
+                    <input type="hidden" name="listId" value="@Model.ListId" />
+                </form>
+            }
+        </div>
+    </div>
+</div>

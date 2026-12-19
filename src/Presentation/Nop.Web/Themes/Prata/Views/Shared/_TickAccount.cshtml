@@ -1,0 +1,10 @@
+@{
+    Layout = "_Root";
+}
+@await RenderSectionAsync("Breadcrumb", false)
+<div class="tick-account-layout">
+    <aside class="tick-account-nav" aria-label="Account navigation">
+        @await RenderSectionAsync("left", false)
+    </aside>
+    <div class="tick-account-content">@RenderBody()</div>
+</div>

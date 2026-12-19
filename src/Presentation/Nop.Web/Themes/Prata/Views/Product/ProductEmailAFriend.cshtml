@@ -1,0 +1,93 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ProductEmailAFriendModel
+
+@using Nop.Core.Domain.Catalog
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(Model.ProductName);
+    //page class
+    NopHtml.AddTitleParts(T("PageTitle.ProductEmailAFriend").Text);
+    NopHtml.AppendPageCssClassParts("html-email-a-friend-page");
+}
+<div class="page email-a-friend-page">
+    <div class="custom-container">
+
+        <div class="page-title">
+            <h1>@T("Products.EmailAFriend.Title")</h1>
+        </div>
+        <div class="page-body maxwidth-6">
+            <div class="title">
+                <h2><a href="@(await NopUrl.RouteGenericUrlAsync<Product>(new { SeName = Model.ProductSeName }))" class="product">@Model.ProductName</a></h2>
+            </div>
+            @if (Model.SuccessfullySent)
+            {
+                <div class="result text-center">
+                    @Model.Result
+                </div>
+            }
+            else
+            {
+                <form asp-route="@NopRouteNames.Standard.PRODUCT_EMAIL_FRIEND" method="post">
+                    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                    <section class="fieldset">
+                        <div class="form-fields">
+                            <div class="inputs">
+                                <input asp-for="FriendEmail" class="friend-email input-field" />
+                                <label asp-for="FriendEmail" class="input-label"></label>
+
+                                <nop-required />
+                                <span asp-validation-for="FriendEmail"></span>
+                            </div>
+                            <div class="inputs">
+                                <input asp-for="YourEmailAddress" class="your-email input-field" />
+                                <label asp-for="YourEmailAddress" class="input-label"></label>
+
+                                <nop-required />
+                                <span asp-validation-for="YourEmailAddress"></span>
+                            </div>
+                            <div class="inputs">
+                                <textarea asp-for="PersonalMessage" class="your-email input-field"></textarea>
+                                <label asp-for="PersonalMessage" class="input-label"></label>
+
+                                <span asp-validation-for="PersonalMessage"></span>
+                            </div>
+                            @if (Model.DisplayCaptcha)
+                            {
+                                <nop-captcha />
+                            }
+                        </div>
+                    </section>
+                    <section class="buttons">
+                        <button type="submit" name="send-email" class="button-1 send-email-a-friend-button w-100">@T("Products.EmailAFriend.Button")</button>
+                    </section>
+                </form>
+            }
+        </div>
+    </div>
+</div>

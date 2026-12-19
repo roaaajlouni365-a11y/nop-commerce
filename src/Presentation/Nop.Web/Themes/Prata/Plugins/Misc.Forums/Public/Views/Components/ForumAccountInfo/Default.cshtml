@@ -1,0 +1,44 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ForumAccountInfoModel
+
+<form asp-action="SaveForumAccountInfo" asp-controller="Boards" method="post">
+    <section class="fieldset mt-5">
+        <h2 class="title">
+            @T("Plugins.Misc.Forums.Account.Forum")
+        </h2>
+
+        <div class="form-fields">
+            <div class="inputs">
+                <nop-textarea asp-for="Signature" class="input-field"/>
+                <label asp-for="Signature" class="input-label"></label>
+                <span asp-validation-for="Signature"></span>
+            </div>
+        </div>
+    </section>
+    <section class="buttons">
+        <button type="submit" id="save-forum-button" name="save-info-button" class="button-1">@T("Common.Save")</button>
+    </section>
+</form>

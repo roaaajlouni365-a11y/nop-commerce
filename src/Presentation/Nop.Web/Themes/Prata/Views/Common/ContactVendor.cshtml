@@ -1,0 +1,98 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ContactVendorModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.ContactVendor", Model.VendorName).Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-contact-page");
+}
+<div class="page contact-page">
+    <div class="custom-container">
+        <div class="page-title">
+            <h1>@T("PageTitle.ContactVendor", Model.VendorName)</h1>
+        </div>
+        <div class="page-body maxwidth-6">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactVendorTop, additionalData = Model })
+            @if (Model.SuccessfullySent)
+            {
+                <div class="result text-center">
+                    @Model.Result
+                </div>
+            }
+            else
+            {
+                <form asp-route="@NopRouteNames.Standard.CONTACT_VENDOR" method="post">
+                    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                    <section class="fieldset">
+                        <div class="form-fields">
+                            <div class="inputs">
+                                <input asp-for="FullName" class="fullname input-field" />
+                                <label asp-for="FullName"  class="input-label"></label>
+
+                                <nop-required />
+                                <span asp-validation-for="FullName"></span>
+                            </div>
+                            <div class="inputs">
+                                <input asp-for="Email" class="email input-field" />
+                                <label asp-for="Email"  class="input-label"></label>
+
+                                <nop-required />
+                                <span asp-validation-for="Email"></span>
+                            </div>
+                            @if (Model.SubjectEnabled)
+                            {
+                                <div class="inputs">
+                                    <input asp-for="Subject" class="subject input-field" />
+                                    <label asp-for="Subject"  class="input-label"></label>
+
+                                    <nop-required />
+                                    <span asp-validation-for="Subject"></span>
+                                </div>
+                            }
+                            <div class="inputs">
+                                <textarea asp-for="Enquiry"  class="enquiry input-field"></textarea>
+                                <label asp-for="Enquiry"  class="input-label"></label>
+
+                                <nop-required />
+                                <span asp-validation-for="Enquiry"></span>
+                            </div>
+                            @if (Model.DisplayCaptcha)
+                            {
+                                <nop-captcha />
+                            }
+                        </div>
+                    </section>
+                    <section class="buttons">
+                        <button type="submit" name="send-email" class="button-1 contact-us-button w-100">@T("ContactVendor.Button")</button>
+                    </section>
+                </form>
+            }
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContactVendorBottom, additionalData = Model })
+        </div>
+    </div>
+</div>

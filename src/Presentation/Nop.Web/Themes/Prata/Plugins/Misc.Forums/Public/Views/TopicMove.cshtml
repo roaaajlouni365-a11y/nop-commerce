@@ -1,0 +1,68 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model TopicMoveModel
+
+@{    
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("Plugins.Misc.Forums.PageTitle.MoveTopic").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-move-topic-page");
+}
+
+@await Component.InvokeAsync(typeof(ForumBreadcrumbViewComponent), new { forumTopicId = Model.Id })
+<div class="page move-topic-page">
+<div class="custom-container">
+    <div class="page-title">
+        <h1>@T("Plugins.Misc.Forums.MoveTopic")</h1>
+    </div>
+    <div class="page-body maxwidth-6">
+        <form asp-route="@ForumDefaults.Routes.Public.TOPIC_MOVE" method="post">
+            <input type="hidden" asp-for="Id"/>
+            <section class="fieldset">
+                <div class="form-fields">
+                    <div class="inputs">
+                        <div class="select-wrapper">
+                       
+                             <select asp-for="ForumSelected" asp-items="Model.ForumList"></select>
+                            <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                    <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                    <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                            </svg>
+                         </div>
+                            <label asp-for="ForumSelected" class="input-label">@T("Plugins.Misc.Forums.SelectTheForumToMoveTopic")</label>
+
+                </div>
+                </div>
+            </section>
+            <section class="buttons">
+                <button type="submit" class="button-1 submit-forum-topic-button">@T("Plugins.Misc.Forums.Submit")</button>
+                <button type="button" class="button-1 border-button cancel-forum-topic-button" onclick="setLocation('@Url.RouteUrl(ForumDefaults.Routes.Public.TOPIC_SLUG, new { id = Model.Id, slug = Model.TopicSeName })')">@T("Plugins.Misc.Forums.Cancel")</button>
+            </section>
+        </form>
+    </div>
+</div>
+</div>

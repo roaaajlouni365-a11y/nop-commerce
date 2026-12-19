@@ -1,0 +1,130 @@
+@using Nop.Core
+@using System.Text.Json
+@using System.Globalization
+@inject Nop.Services.Discounts.IDiscountService tickDiscounts
+@inject Nop.Services.Catalog.IProductService tickProducts
+@inject IWorkContext tickContext
+@inject Nop.Web.Factories.ICatalogModelFactory tickCatalogFactory
+@using Nop.Core.Domain.Catalog
+@{
+    Layout = "_Root.Head";
+    var ar = (await tickContext.GetWorkingLanguageAsync()).Rtl;
+    string L(string en, string arabic) => ar ? arabic : en;
+    NopHtml.AddTitleParts(L("TICK | More than just a watch", "TICK | أكثر من مجرد ساعة"));
+    NopHtml.AppendPageCssClassParts("tick-editorial-page");
+    using var catalog = JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "App_Data", "tick-catalog.json")));
+    var offer = (await tickDiscounts.GetAllDiscountsAsync(couponCode: "TICKSELECT")).FirstOrDefault();
+    var now = DateTime.UtcNow;
+    var offerActive = offer != null && (!offer.StartDateUtc.HasValue || offer.StartDateUtc <= now)
+        && (!offer.EndDateUtc.HasValue || offer.EndDateUtc >= now);
+    var offerProducts = offerActive ? await tickProducts.GetProductsWithAppliedDiscountAsync(offer.Id) : null;
+    var homeCategories = await tickCatalogFactory.PrepareHomepageCategoryModelsAsync();
+    var watches = catalog.RootElement.EnumerateArray().Where(x => x.GetProperty("CategorySlug").GetString() == "womens-watches").Take(8).ToArray();
+}
+
+
+<div class="te-site te-home" dir="@(ar ? "rtl" : "ltr")">
+@await Html.PartialAsync("_TickHeader")
+<main>
+<section class="te-hero">
+<video class="te-hero-video" autoplay muted playsinline aria-hidden="true">
+    <source src="@Url.Content("~/tick/6ad056.mp4")" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+</video>
+<div class="te-hero-copy"><p class="te-eyebrow">@L("TIMELESS ELEGANCE","أناقة تتجاوز الزمن")</p><h1>@L("MORE THAN","أكثر من")<br />@L("JUST A WATCH","مجرد ساعة")</h1><p class="te-lead">@L("A symbol of your journey,","رمز لرحلتك،")<br />@L("crafted for every moment.","لكل لحظة في حياتك.")</p><a class="te-button te-outline" href="#collection">@L("EXPLORE COLLECTION","اكتشف المجموعة") <span>⟶</span></a></div></section>
+<section class="te-category-section" id="categories" aria-labelledby="te-category-heading">
+<div class="te-section-title"><p class="te-eyebrow te-ruled">@L("FIND YOUR STYLE","اكتشف أسلوبك")</p><h2 id="te-category-heading">@L("SHOP BY COLLECTION","تسوق حسب التصنيف")</h2></div>
+<div class="te-category-grid">
+@foreach (var category in homeCategories)
+{
+    <a class="te-category-card" href="@(await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = category.SeName }))">
+        <div class="te-category-picture"><img src="@category.PictureModel.ImageUrl" alt="@category.PictureModel.AlternateText" loading="lazy" /></div>
+        <h3>@category.Name</h3><span>@L("Explore collection","اكتشف المجموعة") ⟶</span>
+    </a>
+}
+</div>
+</section>
+@if (offerActive && offerProducts.Count > 0)
+{
+<section class="te-offer-banner">
+<div><p class="te-eyebrow">@L("TICK SELECT","تيك سيليكت")</p><h2>@L("Selected watch offer","عرض ساعات مختارة")</h2></div>
+<div class="te-offer-value"><strong>@offer.DiscountPercentage.ToString("0")%</strong><span>@L("off selected watches","خصم على ساعات مختارة")</span><small>@L("Use code","استخدم الرمز") @offer.CouponCode</small></div>
+<a class="te-button te-outline" href="/tick-offers">@L("Shop offer","تسوق العرض") ⟶</a>
+</section>
+
+}
+<section class="te-collection" id="collection"><div class="te-section-title"><p class="te-eyebrow te-ruled">@L("FEATURED COLLECTION","المجموعة المختارة")</p><h2>@L("TIMEPIECES FOR HER","ساعات تليق بها")</h2><p>@L("Grace in every second.","أناقة في كل ثانية.")</p></div>
+<div class="te-slider"><button class="te-arrow te-prev" type="button" aria-label="Previous watches">‹</button><div class="te-products" id="te-products">
+@foreach(var w in watches){var name=w.GetProperty("Name").GetString()!.Split('|')[0].Trim();<a class="te-product" href="@w.GetProperty("Url").GetString()"><div class="te-product-image"><img src="@w.GetProperty("Image").GetString()" alt="@name" loading="lazy" /></div><h3>@name</h3><p>@w.GetProperty("Price").GetDecimal().ToString("0.00",CultureInfo.InvariantCulture) JOD</p></a>}
+</div><button class="te-arrow te-next" type="button" aria-label="Next watches">›</button></div></section>
+<section class="te-story" id="story"><img src="/Themes/Prata/Content/images/tick-editorial/story-v1.png" alt="TICK watch campaign, a gold watch styled with emerald and linen" loading="lazy" /><div class="te-story-copy"><p class="te-eyebrow">@L("OUR STORY","قصتنا") <span>―</span></p><h2>@L("CRAFTED WITH","اختيارات")<br />@L("PURPOSE","بمعنى")</h2><p>@L("At TICK, we believe a watch is more than a timepiece — it’s a reflection of your strength, style and story.","في TICK، نؤمن بأن الساعة أكثر من أداة للوقت؛ إنها انعكاس لشخصيتك وأسلوبك وقصتك.")</p><a class="te-button te-solid" href="/about-us">@L("OUR JOURNEY","رحلتنا") <span>⟶</span></a></div></section>
+<section class="te-promises">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M9 6l1-5h4l1 5M9 18l1 5h4l1-5M12 8v4l3 2"/></svg><h3>@L("Curated watches","ساعات مختارة")</h3></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6l9-4Z M8 12l3 3 5-6"/></svg><h3>@L("Verified details","مواصفات واضحة")</h3></div>
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><h3>@L("AI assistance","مساعدة ذكية")</h3></div>
+</section>
+<section class="te-boutiques" aria-labelledby="te-boutiques-title">
+<div class="te-boutiques-heading">
+<div><p class="te-eyebrow">@L("THE TICK EXPERIENCE","تجربة تيك")</p><h2 id="te-boutiques-title">@L("Inside our boutiques","داخل معارض تيك")</h2><p>@L("A visual concept for the TICK showroom.","تصوّر بصري لمعارض تيك.")</p></div>
+<div class="te-boutique-controls">
+<button type="button" data-step="-1" aria-label="@L("Previous photos","الصور السابقة")">←</button>
+<button type="button" data-step="1" aria-label="@L("Next photos","الصور التالية")">→</button>
+</div>
+</div>
+<div class="te-boutique-gallery" tabindex="0">
+<figure><img src="/Themes/Prata/Content/images/tick-editorial/boutique-exterior.jpg" alt="@L("Concept TICK storefront","تصوّر واجهة تيك")" loading="lazy"/><figcaption>@L("Storefront","واجهة المعرض")</figcaption></figure>
+<figure><img src="/Themes/Prata/Content/images/tick-editorial/boutique-walnut.jpg" alt="@L("Walnut showroom concept","تصوّر معرض خشبي")" loading="lazy"/><figcaption>@L("Walnut showroom","معرض الجوز")</figcaption></figure>
+<figure><img src="/Themes/Prata/Content/images/tick-editorial/boutique-display.jpg" alt="@L("Watch display concept","تصوّر خزائن عرض الساعات")" loading="lazy"/><figcaption>@L("Watch displays","عرض الساعات")</figcaption></figure>
+<figure><img src="/Themes/Prata/Content/images/tick-editorial/boutique-stone.jpg" alt="@L("Stone showroom concept","تصوّر معرض حجري")" loading="lazy"/><figcaption>@L("Stone showroom","المعرض الحجري")</figcaption></figure>
+</div>
+</section>
+<section class="te-campaign"><div><p class="te-eyebrow">@L("TICK COLLECTION","مجموعة تيك")</p><h2>@L("Elegance in every detail","أناقة في كل تفصيل")</h2><a class="te-button te-outline" href="/all-watches">@L("Shop watches","تسوق الساعات") <span>⟶</span></a></div></section>
+</main>
+@await Html.PartialAsync("_TickFooter")
+</div>
+<script>
+const home = document.querySelector('.te-home');
+const header = home.querySelector('.te-header');
+const hero = home.querySelector('.te-hero');
+function updateHeader() {
+    header.classList.toggle('te-header-solid', hero.getBoundingClientRect().bottom <= header.offsetHeight);
+}
+new ResizeObserver(() => {
+    home.style.setProperty('--header-height', header.offsetHeight + 'px');
+    updateHeader();
+}).observe(header);
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();
+const gallery = document.querySelector('.te-boutique-gallery');
+document.querySelectorAll('.te-boutique-controls button').forEach(button => {
+    button.addEventListener('click', () => gallery.scrollBy({
+        left: Number(button.dataset.step) * (getComputedStyle(gallery).direction === 'rtl' ? -1 : 1) * gallery.clientWidth * 0.65,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    }));
+});
+let galleryVisible = false;
+let galleryPaused = false;
+new IntersectionObserver(entries => { galleryVisible = entries[0].isIntersecting; }, { threshold: 0.5 }).observe(gallery);
+gallery.addEventListener('mouseenter', () => { galleryPaused = true; });
+gallery.addEventListener('mouseleave', () => { galleryPaused = false; });
+setInterval(() => {
+    if (!galleryVisible || galleryPaused || gallery.matches(':focus-within') ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        gallery.scrollWidth <= gallery.clientWidth) return;
+    const rtl = getComputedStyle(gallery).direction === 'rtl';
+    const position = Math.abs(gallery.scrollLeft);
+    const end = gallery.scrollWidth - gallery.clientWidth;
+    gallery.scrollTo({ left: (position >= end - 2 ? 0 : Math.min(position + gallery.clientWidth * 0.35, end)) * (rtl ? -1 : 1), behavior: 'smooth' });
+}, 3500);
+const heroVideo = document.querySelector('.te-hero-video');
+const firstClip = heroVideo.querySelector('source').src;
+const secondClip = '@Url.Content("~/tick/45afc7.mp4")';
+heroVideo.addEventListener('ended', () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    heroVideo.src = heroVideo.currentSrc === firstClip ? secondClip : firstClip;
+    heroVideo.play().catch(() => {});
+});
+(()=>{const list=document.getElementById('te-products');document.querySelector('.te-next').addEventListener('click',()=>list.scrollBy({left:list.clientWidth,behavior:'smooth'}));document.querySelector('.te-prev').addEventListener('click',()=>list.scrollBy({left:-list.clientWidth,behavior:'smooth'}));})();
+</script>
+
+
+

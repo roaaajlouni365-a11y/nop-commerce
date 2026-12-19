@@ -1,0 +1,13 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "PayTabs Jordan - TICK (Test)",
+  "SystemName": "Payments.PayTabs",
+  "Version": "1.00",
+  "SupportedVersions": [
+    "5.00"
+  ],
+  "Author": "TICK Project",
+  "DisplayOrder": 0,
+  "FileName": "Nop.Plugin.Payments.PayTabs.dll",
+  "Description": "PayTabs Jordan hosted checkout with verified transaction status."
+}

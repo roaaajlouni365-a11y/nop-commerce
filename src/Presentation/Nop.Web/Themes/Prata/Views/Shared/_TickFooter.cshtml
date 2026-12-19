@@ -1,0 +1,21 @@
+@using Nop.Core
+@inject Nop.Services.Customers.ICustomerService footerCustomers
+@inject IWorkContext sharedTickContext
+@{
+    var signedIn = await footerCustomers.IsRegisteredAsync(await sharedTickContext.GetCurrentCustomerAsync());
+    var ar = (await sharedTickContext.GetWorkingLanguageAsync()).Rtl;
+    string L(string en, string arabic) => ar ? arabic : en;
+}
+<footer class="te-footer">
+<a class="te-brand" href="/"><svg><use href="#te-crest" /></svg><span>TICK</span></a>
+<div class="te-footer-group"><h3>@L("Explore","اكتشف")</h3>
+<a href="/all-watches">@L("All watches","كل الساعات")</a>
+<a href="/#categories">@L("Collections","المجموعات")</a>
+</div>
+<div class="te-footer-group"><h3>@L("Support","الدعم")</h3>
+<a href="/contactus">@L("Contact us","تواصل معنا")</a>
+<a href="/tick-assistant">@L("Watch assistant","مساعد الساعات")</a></div>
+<a class="te-footer-account" href="@(signedIn ? "/customer/info" : Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl = "/customer/info" }))"><svg><use href="#te-user" /></svg>@L("My account","حسابي") <span>⟶</span></a>
+<small>© @DateTime.Now.Year TICK. @L("All rights reserved.","جميع الحقوق محفوظة.")</small>
+</footer>
+@await Html.PartialAsync("_TickChat")

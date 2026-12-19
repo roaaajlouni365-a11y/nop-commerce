@@ -1,0 +1,60 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ProductDetailsModel.GiftCardModel
+@if (Model.IsGiftCard)
+{
+    <div class="giftcard">
+        <div class="inputs">
+            <input asp-for="RecipientName" class="recipient-name input-field" />
+            <label asp-for="RecipientName" asp-postfix=":" class="input-label"></label>
+            <nop-required />
+        </div>
+        @if (Model.GiftCardType == Nop.Core.Domain.Catalog.GiftCardType.Virtual)
+        {
+            <div class="inputs" >
+                <input asp-for="RecipientEmail" class="recipient-email input-field" />
+                <label asp-for="RecipientEmail" class="input-label"></label>
+                <nop-required />
+            </div>
+        }
+        <div class="inputs">
+            <input asp-for="SenderName" class="sender-name input-field" />
+            <label asp-for="SenderName" class="input-label"></label>
+            <nop-required />
+        </div>
+        @if (Model.GiftCardType == Nop.Core.Domain.Catalog.GiftCardType.Virtual)
+        {
+            <div class="inputs">
+                <input asp-for="SenderEmail" class="sender-email input-field" />
+                <label asp-for="SenderEmail" class="input-label"></label>
+                <nop-required />
+            </div>
+        }
+        <div class="inputs">
+            <textarea asp-for="Message" class="message input-field"></textarea>
+            <label asp-for="Message" class="input-label"></label>
+        </div>
+    </div>
+}

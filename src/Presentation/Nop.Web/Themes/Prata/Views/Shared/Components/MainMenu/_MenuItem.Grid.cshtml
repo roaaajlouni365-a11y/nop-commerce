@@ -1,0 +1,58 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model MenuItemModel
+
+<div class="menu__item @(Model.ChildrenItems.Any() ? "menu-dropdown" : "") @Model.CssClass" data-item-id="@Model.Id" role="menuitem">
+    <div class="menu__item-toggle" aria-haspopup="menu">
+        @await Html.PartialAsync("_MenuItem.cshtml", Model)
+    </div>
+    <div class="menu__grid-view" role="menu" aria-label="@Model.Title">
+        <div class="custom-container">
+            <div class="menu-grid">
+                @foreach (var item in Model.ChildrenItems)
+                {
+                    <div class="menu__group" role="menuitem">
+                        <a href="@item.Url" class="menu__image-link @(string.IsNullOrEmpty(item.Url) ? "menu__link--inactive" : "")">
+                            @if (item.Picture is not null)
+                            {
+                                <img src="@item.Picture.ImageUrl" alt="@item.Picture.AlternateText" title="@item.Picture.Title" class="menu__image" width="200" height="300">
+                            }
+                            <h4 class="menu__group-title">@item.Title</h4>
+                        </a>
+
+                        @if (item.ChildrenItems.Any())
+                        {
+                            foreach (var menuItem in item.ChildrenItems)
+                            {
+                                @await Html.PartialAsync("_MenuItem.cshtml", menuItem)
+                            }
+                        }
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+</div>

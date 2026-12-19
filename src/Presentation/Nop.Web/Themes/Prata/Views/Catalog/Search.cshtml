@@ -1,0 +1,170 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model Nop.Web.Models.Catalog.SearchModel
+@{
+    Layout = "_ColumnsTwo";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Search").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-search-page");
+}
+<script asp-location="Footer">
+    $(function() {
+    $("#@Html.IdFor(model => model.advs)").on('click', toggleAdvancedSearch);
+    toggleAdvancedSearch();
+    });
+
+    function toggleAdvancedSearch() {
+    if ($('#@Html.IdFor(model => model.advs)').is(':checked')) {
+    $('#advanced-search-block').show();
+    }
+    else {
+    $('#advanced-search-block').hide();
+    }
+    }
+</script>
+
+@section CatalogFilters {
+    @await Html.PartialAsync("_CatalogFilters", Model.CatalogProductsModel)
+}
+
+<div class="page search-page">
+    <div class="page-title">
+        <h1>@T("Search")</h1>
+    </div>
+    <div class="page-body">
+        <div class="search-input">
+            <form asp-route="@NopRouteNames.General.SEARCH" method="get">
+                <section class="fieldset">
+                    <div class="form-fields">
+                        <div class="basic-search">
+                            <div class="inputs">
+                                <input asp-for="q" class="search-text input-field" />
+                                <label asp-for="q" class="input-label">@T("Search.SearchTerm")</label>
+
+                            </div>
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductSearchPageBasic, additionalData = Model })
+                            <div class="inputs reversed">
+                                <input asp-for="advs" />
+                                <label asp-for="advs">@T("Search.AdvancedSearch")</label>
+                            </div>
+                        </div>
+                        <div class="advanced-search" id="advanced-search-block">
+                            @if (Model.AvailableCategories.Count > 0)
+                            {
+                                <div class="inputs">
+                                    <div class="select-wrapper">
+                                        <select asp-for="cid" asp-items="Model.AvailableCategories"></select>
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                    </div>
+                                    <label asp-for="cid" class="input-label">@T("Search.Category")</label>
+
+                                </div>
+                                <div class="inputs reversed">
+                                    <input asp-for="isc" />
+                                    <label asp-for="isc">@T("Search.IncludeSubCategories")</label>
+                                </div>
+                            }
+                            @if (Model.AvailableManufacturers.Count > 0)
+                            {
+                                <div class="inputs">
+                                    <div class="select-wrapper">
+                                        <select asp-for="mid" asp-items="Model.AvailableManufacturers"></select>
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                    </div>
+                                    <label asp-for="mid" class="input-label">@T("Search.Manufacturer")</label>
+                                </div>
+                            }
+                            @if (Model.asv && Model.AvailableVendors.Count > 0)
+                            {
+                                <div class="inputs">
+                                    <div class="select-wrapper">
+                                        <select asp-for="vid" asp-items="Model.AvailableVendors"></select>
+
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                    </div>
+                                    <label asp-for="vid" class="input-label">@T("Search.Vendor")</label>
+                                </div>
+                            }
+                            <div class="inputs reversed">
+                                <input asp-for="sid" />
+                                <label asp-for="sid">@T("Search.SearchInDescriptions")</label>
+                            </div>
+                            <div class="inputs reversed">
+                                <input asp-for="sit" />
+                                <label asp-for="sit">@T("Search.SearchInTags")</label>
+                            </div>
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductSearchPageAdvanced, additionalData = Model })
+                        </div>
+                    </div>
+                </section>
+                <section class="buttons">
+                    <button type="submit" class="button-1 search-button">@T("Search.Button")</button>
+                </section>
+            </form>
+        </div>
+        @await Html.PartialAsync("_CatalogSelectors", Model.CatalogProductsModel)
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductSearchPageBeforeResults, additionalData = Model })
+        <div class="search-results">
+            @{
+                var catalogProductsViewData = new ViewDataDictionary(ViewData);
+                catalogProductsViewData["fetchUrl"] = Html.Raw(Url.RouteUrl(NopRouteNames.Ajax.SEARCH_PRODUCTS));
+            }
+            @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel, catalogProductsViewData)
+            <script asp-location="Footer">
+                $(function() {
+                $(CatalogProducts).on('before', function (e) {
+                var isAdvanced = $('#@Html.IdFor(model => model.advs)').is(':checked');
+
+                e.payload.urlBuilder
+                .addParameter('q', $('#@Html.IdFor(model => model.q)').val())
+                .addParameter('advs', isAdvanced);
+
+                if (isAdvanced) {
+                e.payload.urlBuilder
+                .addParameter('cid', $('#@Html.IdFor(model => model.cid)').val())
+                .addParameter('isc', $('#@Html.IdFor(model => model.isc)').is(':checked'))
+                .addParameter('mid', $('#@Html.IdFor(model => model.mid)').val())
+                .addParameter('vid', $('#@Html.IdFor(model => model.vid)').val())
+                .addParameter('sid', $('#@Html.IdFor(model => model.sid)').is(':checked'))
+                .addParameter('sit', $('#@Html.IdFor(model => model.sit)').is(':checked'));
+                }
+                });
+                });
+            </script>
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductSearchPageAfterResults, additionalData = Model })
+    </div>
+</div>

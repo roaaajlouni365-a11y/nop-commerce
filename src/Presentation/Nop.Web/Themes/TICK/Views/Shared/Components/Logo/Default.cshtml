@@ -1,0 +1,4 @@
+@model LogoModel
+@using Nop.Core
+@inject IWorkContext tickWorkContext
+<a href="/" class="tick-wordmark" aria-label="@((await tickWorkContext.GetWorkingLanguageAsync()).Rtl ? "TICK — الصفحة الرئيسية" : "TICK — Home")">TICK<span class="tick-logo-dot"></span></a>

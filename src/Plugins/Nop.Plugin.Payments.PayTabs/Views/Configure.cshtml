@@ -1,0 +1,29 @@
+@model Nop.Plugin.Payments.PayTabs.Controllers.ConfigurationModel
+@{ Layout = "_ConfigurePlugin"; }
+<style>
+    .paytabs-config { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    .paytabs-config form, .paytabs-config .form-group { min-width: 0; width: 100%; }
+    .paytabs-config .form-control { width: 100%; max-width: 100%; box-sizing: border-box; }
+    .paytabs-config label { position: static; display: block; color: #253b35; }
+    .paytabs-config small { display: block; margin-top: 6px; white-space: normal; }
+    .paytabs-config h3 { font-size: 22px; white-space: normal; }
+</style>
+<div class="card paytabs-config"><div class="card-body">
+    <h3>PayTabs Jordan / MEPS — TICK Test Checkout</h3>
+    <p>Use your <strong>Test Profile</strong> only. Card details are entered on PayTabs, never on TICK.</p>
+    <p>Region: Jordan · API: <code>https://secure-jordan.paytabs.com</code></p>
+    @if (TempData["PayTabsSaved"] is string message) { <div class="alert alert-success">@message</div> }
+    <form asp-controller="PaymentPayTabs" asp-action="Configure" asp-area="Admin" method="post" autocomplete="off">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="form-group"><label for="ProfileId">Test Profile ID</label><input asp-for="ProfileId" class="form-control" type="number" min="1" /></div>
+        <div class="form-group"><label for="ServerKey">Test Server Key</label>
+            <input name="ServerKey" id="ServerKey" type="password" class="form-control" autocomplete="new-password" value="" />
+            <small>@(Model.HasKey ? "A key is saved (encrypted). Leave blank to keep it." : "No key saved. Copy the Server Key from PayTabs > Developers > Key management.")</small>
+        </div>
+        <div class="form-group"><label for="PublicBaseUrl">Public HTTPS store URL (optional for local testing)</label><input asp-for="PublicBaseUrl" class="form-control" placeholder="https://your-store.example" />
+            <small>Leave blank for this localhost project. Automatic server callbacks require a publicly reachable HTTPS store. On localhost, payment is verified when the customer returns; closing PayTabs before returning leaves the order pending.</small>
+        </div>
+        <div class="form-group"><label><input asp-for="Enabled" /> Enable PayTabs test checkout</label></div>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+</div></div>

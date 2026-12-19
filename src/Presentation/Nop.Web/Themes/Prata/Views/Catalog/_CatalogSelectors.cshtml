@@ -1,0 +1,534 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model CatalogProductsModel
+
+@if (Model.Products.Count <= 0 &&
+     !Model.PriceRangeFilter.Enabled &&
+     !Model.SpecificationFilter.Enabled &&
+     !Model.ManufacturerFilter.Enabled)
+{
+    return;
+}
+
+<div class="product-selectors d-flex justify-content-between">
+   
+
+@if (Model.AllowProductSorting)
+{
+    <div class="product-sorting">
+        <div class="sorting-wrapper">
+
+            <span class="sort-by-title">
+                Sort by
+            </span>
+
+            <div class="popover-container">
+
+                <button type="button"
+                        class="popover-button sort-by-button"
+                        aria-expanded="false"
+                        aria-controls="sort-by-popover">
+
+                    <span id="sort-by-selected-value">
+                        @(Model.AvailableSortOptions.FirstOrDefault(x => x.Selected)?.Text
+                            ?? Model.AvailableSortOptions.FirstOrDefault()?.Text)
+                    </span>
+
+                    <svg class="icon"
+                         xmlns="http://www.w3.org/2000/svg"
+                         width="16"
+                         height="12"
+                         viewBox="0 0 16 12"
+                         fill="none"
+                         aria-hidden="true">
+                        <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z"
+                              fill="#181B48" />
+                        <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932C11.9336 1.34089 14.762 4.16932 14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z"
+                              fill="#181B48" />
+                    </svg>
+
+                </button>
+
+
+                <div id="sort-by-popover"
+                     class="sort-by-popover">
+
+                    <span class="popover__overlay"></span>
+
+                    <div class="popover--header">
+
+                        <span class="popover__title">
+                            Sort by
+                        </span>
+
+                        <button type="button"
+                                class="sort-by-close"
+                                aria-label="Close">
+
+                            <svg width="14"
+                                 height="14"
+                                 viewBox="0 0 14 14"
+                                 aria-hidden="true">
+                                <path d="M13 13L1 1M13 1L1 13"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      fill="none" />
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="popover-content">
+
+                        <div class="popover-choice-list">
+
+                            @foreach (var option in Model.AvailableSortOptions)
+                            {
+                                <label class="popover-choice-item">
+
+                                    <input type="radio"
+                                           name="custom-sort-by"
+                                           value="@option.Value"
+                                           @(option.Selected ? "checked" : null)
+                                           class="visually-hidden" />
+
+                                    <span class="popover-choice-label">
+                                        @option.Text
+                                    </span>
+
+                                </label>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            @* Keep original nopCommerce select for CatalogProducts *@
+            @Html.DropDownList(
+                "products-orderby",
+                Model.AvailableSortOptions,
+                new
+                {
+                    @class = "products-orderby-hidden",
+                    aria_label = T("Catalog.OrderBy.Label")
+                })
+
+        </div>
+    </div>
+}
+
+
+@if (Model.AllowCustomersToSelectPageSize)
+{
+    <div class="product-page-size">
+
+        <span class="page-size-title">
+            @T("Catalog.PageSize")
+        </span>
+
+
+        <div class="popover-container">
+
+            <button type="button"
+                    class="popover-button page-size-button"
+                    aria-expanded="false"
+                    aria-controls="page-size-popover">
+
+                <span id="page-size-selected-value">
+                    @(Model.PageSizeOptions.FirstOrDefault(x => x.Selected)?.Text
+                        ?? Model.PageSizeOptions.FirstOrDefault()?.Text)
+                </span>
+
+              <svg class="icon"
+                         xmlns="http://www.w3.org/2000/svg"
+                         width="16"
+                         height="12"
+                         viewBox="0 0 16 12"
+                         fill="none"
+                         aria-hidden="true">
+                        <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z"
+                              fill="#181B48" />
+                        <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932C11.9336 1.34089 14.762 4.16932 14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z"
+                              fill="#181B48" />
+                    </svg>
+
+            </button>
+
+
+            <div id="page-size-popover"
+                 class="sort-by-popover page-size-popover">
+
+                <span class="popover__overlay"></span>
+
+                <div class="popover--header">
+
+                    <span class="popover__title">
+                        @T("Catalog.PageSize")
+                    </span>
+
+                    <button type="button"
+                            class="sort-by-close page-size-close"
+                            aria-label="Close">
+
+                        <svg width="14"
+                             height="14"
+                             viewBox="0 0 14 14"
+                             aria-hidden="true">
+                            <path d="M13 13L1 1M13 1L1 13"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  fill="none" />
+                        </svg>
+
+                    </button>
+
+                </div>
+
+
+                <div class="popover-content">
+
+                    <div class="popover-choice-list">
+
+                        @foreach (var option in Model.PageSizeOptions)
+                        {
+                            <label class="popover-choice-item">
+
+                                <input type="radio"
+                                       name="custom-page-size"
+                                       value="@option.Value"
+                                       @(option.Selected ? "checked" : null)
+                                       class="visually-hidden" />
+
+                                <span class="popover-choice-label">
+                                    @option.Text
+                                </span>
+
+                            </label>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <span class="page-size-per-page">
+            @T("Catalog.PageSize.PerPage")
+        </span>
+
+
+        @* Keep original nopCommerce select for CatalogProducts *@
+        @Html.DropDownList(
+            "products-pagesize",
+            Model.PageSizeOptions,
+            new
+            {
+                @class = "products-pagesize-hidden",
+                aria_label = T("Catalog.PageSize.Label")
+            })
+
+    </div>
+}
+ @*view mode*@
+    @if (Model.AllowProductViewModeChanging)
+    {
+        <div class="product-viewmode">
+            <span>@T("Catalog.ViewMode")</span>
+            @if (Model.AvailableViewModes.Count > 1)
+            {
+                var gridMode = Model.AvailableViewModes[0];
+                var listMode = Model.AvailableViewModes[1];
+
+                <a class="viewmode-icon grid @if (gridMode.Selected){<text>selected</text>}" data-viewmode="@gridMode.Value" title="@gridMode.Text" tabindex="0" role="button" href="#">@gridMode.Text</a>
+                <a class="viewmode-icon list @if (listMode.Selected){<text>selected</text>}" data-viewmode="@listMode.Value" title="@listMode.Text" tabindex="0" role="button" href="#">@listMode.Text</a>
+            }
+        </div>
+        <script asp-location="Footer">
+            $(function() {
+                var $viewModeEls = $('[data-viewmode]');
+                $viewModeEls.on('click', function () {
+                    if (!$(this).hasClass('selected')) {
+                        $viewModeEls.toggleClass('selected');
+                        CatalogProducts.getProducts();
+                    }
+                    return false;
+                });
+
+                $(CatalogProducts).on('before', function (e) {
+                    var $viewModeEl = $('[data-viewmode].selected');
+                    if ($viewModeEl) {
+                        e.payload.urlBuilder
+                            .addParameter('viewmode', $viewModeEl.data('viewmode'));
+                    }
+                });
+            });
+        </script>
+    }
+</div>
+<script asp-location="Footer">
+    $(function () {
+
+        /*
+         * ========================================
+         * SORT BY
+         * ========================================
+         */
+
+        var $orderByEl = $('#products-orderby');
+        var $sortByButton = $('.sort-by-button');
+        var $sortByPopover = $('#sort-by-popover');
+
+
+        // Original nopCommerce sorting
+        $orderByEl.on('change', function () {
+            CatalogProducts.getProducts();
+        });
+
+
+        $(CatalogProducts).on('before', function (e) {
+            e.payload.urlBuilder
+                .addParameter('orderby', $orderByEl.val());
+        });
+
+
+        // Sort By button
+        $sortByButton.on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            if ($sortByPopover.hasClass('active')) {
+
+                // Close Sort By
+                $sortByPopover.removeClass('active');
+
+                $sortByButton
+                    .removeClass('active')
+                    .attr('aria-expanded', 'false');
+
+            } else {
+
+                // Close Page Size
+                $('#page-size-popover').removeClass('active');
+
+                $('.page-size-button')
+                    .removeClass('active')
+                    .attr('aria-expanded', 'false');
+
+
+                // Open Sort By
+                $sortByPopover.addClass('active');
+
+                $sortByButton
+                    .addClass('active')
+                    .attr('aria-expanded', 'true');
+            }
+        });
+
+
+        // Sort By close button
+        $('#sort-by-popover .sort-by-close').on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            $sortByPopover.removeClass('active');
+
+            $sortByButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+
+        // Sort By overlay
+        $('#sort-by-popover .popover__overlay').on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            $sortByPopover.removeClass('active');
+
+            $sortByButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+
+        // Sort By option
+        $('#sort-by-popover input[name="custom-sort-by"]').on('change', function () {
+
+            var value = $(this).val();
+
+            var text = $(this)
+                .siblings('.popover-choice-label')
+                .text()
+                .trim();
+
+            $('#sort-by-selected-value').text(text);
+
+
+            // Keep original nopCommerce sorting
+            $orderByEl
+                .val(value)
+                .trigger('change');
+
+
+            // Close Sort By
+            $sortByPopover.removeClass('active');
+
+            $sortByButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+
+
+        /*
+         * ========================================
+         * PAGE SIZE
+         * ========================================
+         */
+
+        var $pageSizeEl = $('#products-pagesize');
+        var $pageSizeButton = $('.page-size-button');
+        var $pageSizePopover = $('#page-size-popover');
+
+
+        // Original nopCommerce page-size handling
+        $pageSizeEl.on('change', function () {
+            CatalogProducts.getProducts();
+        });
+
+
+        $(CatalogProducts).on('before', function (e) {
+            e.payload.urlBuilder
+                .addParameter('pagesize', $pageSizeEl.val());
+        });
+
+
+        // Page Size button
+        $pageSizeButton.on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            if ($pageSizePopover.hasClass('active')) {
+
+                // Close Page Size
+                $pageSizePopover.removeClass('active');
+
+                $pageSizeButton
+                    .removeClass('active')
+                    .attr('aria-expanded', 'false');
+
+            } else {
+
+                // Close Sort By
+                $sortByPopover.removeClass('active');
+
+                $sortByButton
+                    .removeClass('active')
+                    .attr('aria-expanded', 'false');
+
+
+                // Open Page Size
+                $pageSizePopover.addClass('active');
+
+                $pageSizeButton
+                    .addClass('active')
+                    .attr('aria-expanded', 'true');
+            }
+        });
+
+
+        // Page Size close button
+        $('#page-size-popover .page-size-close').on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            $pageSizePopover.removeClass('active');
+
+            $pageSizeButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+
+        // Page Size overlay
+        $('#page-size-popover .popover__overlay').on('click', function (e) {
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            $pageSizePopover.removeClass('active');
+
+            $pageSizeButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+
+        // Page Size option
+        $('#page-size-popover input[name="custom-page-size"]').on('change', function (e) {
+
+            e.stopPropagation();
+
+            var value = $(this).val();
+
+            var text = $(this)
+                .siblings('.popover-choice-label')
+                .text()
+                .trim();
+
+            $('#page-size-selected-value').text(text);
+
+
+            // Keep original nopCommerce page-size functionality
+            $pageSizeEl
+                .val(value)
+                .trigger('change');
+
+
+            // Close Page Size
+            $pageSizePopover.removeClass('active');
+
+            $pageSizeButton
+                .removeClass('active')
+                .attr('aria-expanded', 'false');
+        });
+
+    });
+</script>

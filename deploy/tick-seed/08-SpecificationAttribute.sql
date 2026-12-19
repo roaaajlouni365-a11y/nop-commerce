@@ -1,0 +1,11 @@
+DELETE FROM dbo.[SpecificationAttribute];
+SET IDENTITY_INSERT dbo.[SpecificationAttribute] ON;
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (1,N'Case size',NULL,1);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (2,N'Strap material',NULL,2);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (3,N'Band style',NULL,3);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (4,N'Connectivity',NULL,4);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (5,N'Case color',NULL,5);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (6,N'Condition',NULL,6);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (7,N'Watch brand',NULL,0);
+INSERT INTO dbo.[SpecificationAttribute] ([Id],[Name],[SpecificationAttributeGroupId],[DisplayOrder]) VALUES (8,N'Collection',NULL,-10);
+SET IDENTITY_INSERT dbo.[SpecificationAttribute] OFF;

@@ -1,0 +1,129 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model SpecificationFilterModel
+@using Nop.Core
+@inject IWorkContext watchFilterContext
+@inject Nop.Services.Catalog.ISpecificationAttributeService tickSpecificationService
+@inject Nop.Services.Catalog.ICategoryService tickCategoryService
+@{
+    var filterAr=(await watchFilterContext.GetWorkingLanguageAsync()).Rtl;
+    var categoryId=Convert.ToInt32(Context.Request.RouteValues["categoryId"] ?? 0);
+    var mappings=await tickSpecificationService.GetProductSpecificationAttributesAsync(allowFiltering: true);
+    var categoryProducts=categoryId > 0 ? await tickCategoryService.GetProductCategoriesByCategoryIdAsync(categoryId) : null;
+    var categoryProductIds=categoryProducts?.Select(p => p.ProductId).ToHashSet();
+    var facetProducts=mappings.Where(m => categoryProductIds == null || categoryProductIds.Contains(m.ProductId))
+        .GroupBy(m => m.ProductId).Select(g => new { id=g.Key, options=g.Select(m => m.SpecificationAttributeOptionId).Distinct().ToArray() }).ToArray();
+}
+<div class="product-filter product-spec-filter block tick-watch-filters">
+    <div class="tick-filter-heading"><h2>@(filterAr ? "اختار مواصفات ساعتك" : "Find your watch")</h2><a href="@Context.Request.Path">@(filterAr ? "مسح الفلاتر" : "Reset")</a></div>
+    <div class="filter-content listbox">
+    @foreach (var attr in Model.Attributes)
+    {
+        if ((attr.Name == "Collection" || attr.Name == "التصنيف") && attr.Values.Count < 2) { continue; }
+        <fieldset class="tick-filter-group product-spec-group" data-filter-group="@attr.Id">
+            <legend><button type="button" class="tick-group-toggle" aria-expanded="true">@attr.Name <span aria-hidden="true">−</span></button></legend>
+            @if(attr.Name == "Case color" || attr.Name == "لون الهيكل") { <p class="tick-filter-note">@(filterAr ? "ألوان موثّقة للموديلات التي تدعمها؛ الخيارات الباهتة لا تطابق اختياراتك الحالية." : "Verified case colors. Dimmed options do not match your current selections.")</p> }
+            <ul>
+            @foreach (var value in attr.Values)
+            {
+                <li class="tick-filter-option">
+                    <input id="attribute-option-@value.Id" type="checkbox" data-option-id="@value.Id" checked="@value.Selected" />
+                    <label for="attribute-option-@value.Id">@value.Name</label>
+                </li>
+            }
+            </ul>
+            @if (attr.Values.Count > 6) { <button type="button" class="tick-more-options" aria-expanded="false" data-more="@(filterAr ? "عرض المزيد" : "See more options")" data-less="@(filterAr ? "عرض أقل" : "Show less")">@(filterAr ? "عرض المزيد" : "See more options")</button> }
+        </fieldset>
+    }
+    </div>
+</div>
+<script asp-location="Footer">
+    $(function() {
+        document.querySelectorAll('.tick-group-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var group = button.closest('.tick-filter-group');
+                var collapsed = group.classList.toggle('tick-group-collapsed');
+                button.setAttribute('aria-expanded', String(!collapsed));
+                button.querySelector('span').textContent = collapsed ? '+' : '−';
+            });
+        });
+        document.querySelectorAll('.tick-more-options').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var expanded = button.closest('.tick-filter-group').classList.toggle('tick-options-expanded');
+                button.setAttribute('aria-expanded', String(expanded));
+                button.textContent = expanded ? button.dataset.less : button.dataset.more;
+            });
+        });
+        var updateWatchCount = function() {
+            var count = $('.products-wrapper [data-tick-total-products]').attr('data-tick-total-products');
+            if (count !== undefined) {
+                $('.category-page .product-count').text('(' + count + ' ' + @Html.Raw(System.Text.Json.JsonSerializer.Serialize(T("Catalog.Products").Text)) + ')');
+            }
+        };
+        $(CatalogProducts).on('loaded', updateWatchCount);
+        var $optionEls = $('[data-option-id]');
+        var facetProducts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(facetProducts));
+        function updateAvailableWatchOptions() {
+            var groups = Array.from(document.querySelectorAll('[data-filter-group]')).map(function(group) {
+                return { element: group, selected: Array.from(group.querySelectorAll('input[data-option-id]:checked')).map(function(input) {return Number(input.dataset.optionId);}) };
+            });
+            groups.forEach(function(group) {
+                var otherGroups = groups.filter(function(other) {return other !== group && other.selected.length > 0;});
+                group.element.querySelectorAll('input[data-option-id]').forEach(function(input) {
+                    var option = Number(input.dataset.optionId);
+                    var possible = facetProducts.some(function(product) {
+                        return product.options.includes(option) && otherGroups.every(function(other) {
+                            return other.selected.some(function(selected) { return product.options.includes(selected); });
+                        });
+                    });
+                    input.disabled = !possible && !input.checked;
+                    input.closest('.tick-filter-option').classList.toggle('tick-filter-unavailable', input.disabled);
+                });
+            });
+        }
+        updateAvailableWatchOptions();
+        $optionEls.on('change', function () {
+            updateAvailableWatchOptions();
+            CatalogProducts.getProducts();
+        });
+
+        $(CatalogProducts).on('before', function (e) {
+            var selectedOptions = $.map($optionEls, function (el) {
+                var $optionEl = $(el);
+                if ($optionEl.is(':checked')) return $optionEl.data('option-id');
+                return null;
+            });
+
+            if (selectedOptions && selectedOptions.length > 0) {
+                e.payload.urlBuilder
+                    .addParameter('specs', selectedOptions.join(','));
+            }
+        });
+    });
+</script>
+
+
+
+

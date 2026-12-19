@@ -1,0 +1,571 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@using Nop.Core
+@using Nop.Services.Helpers
+@model CustomerInfoModel
+@inject IWebHelper webHelper
+@{
+    Layout = "_ColumnsTwo";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Account").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-account-page");
+    NopHtml.AppendPageCssClassParts("html-customer-info-page");
+}
+
+@section left
+{
+    @await Component.InvokeAsync(typeof(CustomerNavigationViewComponent), new { selectedTabId = CustomerNavigationEnum.Info })
+}
+
+<div class="page account-page customer-info-page">
+    <div class="page-title">
+        <h1>@T("Account.MyAccount") - @T("Account.CustomerInfo")</h1>
+    </div>
+    <div class="page-body">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerInfoTop, additionalData = Model })
+        <form asp-route="@NopRouteNames.General.CUSTOMER_INFO" method="post">
+            <div asp-validation-summary="ModelOnly" class="message-error"></div>
+            <section class="fieldset">
+                <h2 class="title">
+                    @T("Account.YourPersonalDetails")
+                </h2>
+                <div class="form-fields">
+                    @if (Model.GenderEnabled)
+                    {
+                        <div class="inputs">
+                            <label class="me-2">@T("Account.Fields.Gender"):</label>
+                            <div class="gender">
+                                <span class="male">
+                                    <input type="radio" asp-for="Gender" value="M" checked="@(Model.Gender == "M")" id="gender-male" />
+                                    <label class="forcheckbox" for="gender-male">@T("Account.Fields.Gender.Male")</label>
+                                </span>
+                                <span class="female">
+                                    <input type="radio" asp-for="Gender" value="F" checked="@(Model.Gender == "F")" id="gender-female" />
+                                    <label class="forcheckbox" for="gender-female">@T("Account.Fields.Gender.Female")</label>
+                                </span>
+                                @if (Model.NeutralGenderEnabled)
+                                {
+                                    <span class="Neutral">
+                                        <input type="radio" asp-for="Gender" value="N" checked="@(Model.Gender == "N")" id="gender-neutral" />
+                                        <label class="forcheckbox" for="gender-neutral">@T("Account.Fields.Gender.Neutral")</label>
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @if (Model.FirstNameEnabled)
+                    {
+                        <div class="inputs">
+                            <input asp-for="FirstName" class="input-field"/>
+                            <label asp-for="FirstName"  class="input-label"></label>
+                            @if (Model.FirstNameRequired)
+                            {
+                                <nop-required />
+                            }
+                            <span asp-validation-for="FirstName"></span>
+                        </div>
+                    }
+                    @if (Model.LastNameEnabled)
+                    {
+                        <div class="inputs">
+                            <input asp-for="LastName" class="input-field"/>
+                            <label asp-for="LastName"  class="input-label"></label>
+
+                            @if (Model.LastNameRequired)
+                            {
+                                <nop-required />
+                            }
+                            <span asp-validation-for="LastName"></span>
+                        </div>
+                    }
+                    @if (Model.DateOfBirthEnabled)
+                    {
+                        <div class="inputs date-of-birth">
+                            <label class="me-2">@T("Account.Fields.DateOfBirth"):</label>
+                            <nop-date-picker asp-day-name="@Html.NameFor(x => x.DateOfBirthDay)"
+                            asp-month-name="@Html.NameFor(x => x.DateOfBirthMonth)"
+                            asp-year-name="@Html.NameFor(x => x.DateOfBirthYear)"
+                            asp-begin-year="@(DateTime.Now.AddYears(-110))"
+                            asp-end-year="@(DateTime.UtcNow)"
+                            asp-selected-date="@Model.ParseDateOfBirth()" />
+
+                            @if (Model.DateOfBirthRequired)
+                            {
+                                <nop-required />
+                            }
+                            <span asp-validation-for="DateOfBirthDay"></span>
+                            <span asp-validation-for="DateOfBirthMonth"></span>
+                            <span asp-validation-for="DateOfBirthYear"></span>
+                        </div>
+                    }
+                    <div class="inputs">
+                        <input asp-for="Email" class="input-field"/>
+                        <label asp-for="Email"  class="input-label"></label>
+                        <nop-required />
+                        <span asp-validation-for="Email"></span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.EmailToRevalidate))
+                    {
+                        <div class="inputs">
+                            <label asp-for="EmailToRevalidate"></label>
+                            <span class="email-to-revalidate">@Model.EmailToRevalidate</span>
+                            <span class="email-to-revalidate-note">
+                                <em>@T("Account.Fields.EmailToRevalidate.Note")</em>
+                            </span>
+                        </div>
+                    }
+                    @if (Model.UsernamesEnabled)
+                    {
+                        if (Model.AllowUsersToChangeUsernames)
+                        {
+                            <div class="inputs">
+                                <input asp-for="Username" class="input-field"/>
+                                <label asp-for="Username"  class="input-label"></label>
+                                <nop-required />
+                                <span asp-validation-for="Username"></span>
+                                @if (Model.CheckUsernameAvailabilityEnabled)
+                                {
+                                    @await Html.PartialAsync("_CheckUsernameAvailability")
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="inputs">
+                                <label asp-for="Username" ></label>
+                                <span class="readonly-username">@Model.Username</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </section>
+            @if (Model.CompanyEnabled || Model.DisplayVatNumber)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.CompanyDetails")
+                    </h2>
+                    <div class="form-fields">
+                        @if (Model.CompanyEnabled)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="Company" class="input-field"/>
+                                <label asp-for="Company"  class="input-label"></label>  
+                                @if (Model.CompanyRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="Company"></span>
+                            </div>
+                        }
+                        @if (Model.DisplayVatNumber)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="VatNumber" class="input-field"/>
+                               <label asp-for="VatNumber"  class="input-label"></label>  
+                               @if (Model.VatNumberRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="VatNumber"></span>
+                                <span class="vat-status">@Model.VatNumberStatusNote</span>
+                                <span class="vat-note">
+                                    <em>@T("Account.Fields.VatNumber.Note")</em>
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            @if (Model.StreetAddressEnabled ||
+        Model.StreetAddress2Enabled ||
+        Model.ZipPostalCodeEnabled ||
+        Model.CityEnabled ||
+        Model.CountyEnabled ||
+        Model.CountryEnabled)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.YourAddress")
+                    </h2>
+                    <div class="form-fields">
+                        @if (Model.StreetAddressEnabled)
+                        {
+                            <div class="inputs">
+                             <input asp-for="StreetAddress" class="input-field"/>
+                             <label asp-for="StreetAddress"  class="input-label"></label>
+                             @if (Model.StreetAddressRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="StreetAddress"></span>
+                            </div>
+                        }
+                        @if (Model.StreetAddress2Enabled)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="StreetAddress2" class="input-field"/>
+                                <label asp-for="StreetAddress2"  class="input-label"></label> 
+                                @if (Model.StreetAddress2Required)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="StreetAddress2"></span>
+                            </div>
+                        }
+                        @if (Model.ZipPostalCodeEnabled)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="ZipPostalCode" class="input-field"/>
+                                <label asp-for="ZipPostalCode"  class="input-label"></label>  
+                                @if (Model.ZipPostalCodeRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="ZipPostalCode"></span>
+                            </div>
+                        }
+                        @if (Model.CityEnabled)
+                        {
+                            <div class="inputs">
+                                
+                                <input asp-for="City" class="input-field"/>
+                                <label asp-for="City"  class="input-label"></label>  
+                                @if (Model.CityRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="City"></span>
+                            </div>
+                        }
+                        @if (Model.CountyEnabled)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="County" class="input-field"/>
+                                <label asp-for="County"  class="input-label"></label>   
+                                @if (Model.CountyRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="County"></span>
+                            </div>
+                        }
+                        @if (Model.CountryEnabled)
+                        {
+                            <div class="inputs">
+                                <div class="select-wrapper">
+                                                    <select asp-for="CountryId" asp-items="Model.AvailableCountries"
+                                data-trigger="country-select"
+                                data-url="@(Url.RouteUrl(NopRouteNames.Ajax.GET_STATES_BY_COUNTRY_ID))"
+                                data-stateprovince="#@Html.IdFor(model => model.StateProvinceId)"
+                                data-loading="#states-loading-progress"></select>
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                 </div>
+                              
+                                <label asp-for="CountryId"  class="input-label"></label>  
+                                @if (Model.CountryRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="CountryId"></span>
+                            </div>
+                        }
+                        @if (Model.CountryEnabled && Model.StateProvinceEnabled)
+                        {
+                            <div class="inputs">
+                                 <div class="select-wrapper">
+                                           <select asp-for="StateProvinceId" asp-items="Model.AvailableStates"></select>
+                                             
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                 </div>
+                                <label asp-for="StateProvinceId"  class="input-label"></label>  
+                                @if (Model.StateProvinceRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span id="states-loading-progress" style="display: none;" class="please-wait">@T("Common.Wait")</span>
+                                <span asp-validation-for="StateProvinceId"></span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            @if (Model.PhoneEnabled || Model.FaxEnabled)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.YourContactInformation")
+                    </h2>
+                    <div class="form-fields">
+                        @if (Model.PhoneEnabled)
+                        {
+                            <div class="inputs">
+                               
+                                <input asp-for="Phone" class="input-field"/>
+                                <label asp-for="Phone"  class="input-label"></label> 
+                                @if (Model.PhoneRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="Phone"></span>
+                                @if (Model.LoginByPhoneEnabled && !Model.PhoneSmsVerified)
+                                {
+                                    <span class="phone-status" style="color: var(--error-red-color);">@T("Account.Fields.Phone.Status.NotVerified")</span>
+                                }
+                            </div>
+                            @if (Model.LoginByPhoneEnabled && !Model.PhoneSmsVerified)
+                            {
+                                <div class="buttons">
+                                    <button type="button" class="button-1 change-phone-btn" id="change-phone-btn" onclick="location.href='@Url.RouteUrl(NopRouteNames.Standard.OTP_PHONE_VERIFICATION, new { typeId = (int)PhoneVerificationFlowEnum.ChangePhoneNumber })'">@T("Account.CustomerInfo.VerifyPhoneNumber")</button>
+                                </div>
+                            }
+                        }
+                        @if (Model.FaxEnabled)
+                        {
+                            <div class="inputs">
+                                
+                                <input asp-for="Fax" class="input-field"/>
+                                <label asp-for="Fax"  class="input-label"></label>  
+                                @if (Model.FaxRequired)
+                                {
+                                    <nop-required />
+                                }
+                                <span asp-validation-for="Fax"></span>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (Model.NewsletterEnabled &&  Model.NewsLetterSubscriptions.Count > 0)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.SubscribeToNewsletter")
+                    </h2>
+                    <div class="form-fields">
+                        <div class="inputs">
+                            <div class="attributes">
+                                <ul>
+                                    @for (int i = 0; i < Model.NewsLetterSubscriptions.Count; i++)
+                                    {
+                                        <li>
+                                            <label for="@Html.IdFor(m => m.NewsLetterSubscriptions[i].IsActive)" class="me-2">@Model.NewsLetterSubscriptions[i].Name</label>
+                                            <input type="hidden" asp-for="NewsLetterSubscriptions[i].TypeId" />
+                                            <input type="checkbox"  asp-for="NewsLetterSubscriptions[i].IsActive" />
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            }
+            @if (Model.CustomerAttributes.Count > 0)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.Options")
+                    </h2>
+                    <div class="form-fields">
+                        @await Html.PartialAsync("_CustomerAttributes", Model.CustomerAttributes)
+                    </div>
+                </section>
+            }
+            
+            @if (Model.AllowCustomersToSetTimeZone)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.Preferences")
+                    </h2>
+                    <div class="form-fields">
+                     
+                            <div class="inputs">
+                                  <div class="select-wrapper">
+                                       <select asp-for="TimeZoneId" asp-items="Model.AvailableTimeZones"></select>
+                                        <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                  </div>
+                              <label asp-for="TimeZoneId"  class="input-label"></label>  
+                              <span asp-validation-for="TimeZoneId"></span>
+                            </div>
+                      
+                    </div>
+                </section>
+            }
+            @if (Model.NumberOfExternalAuthenticationProviders > 0)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.AssociatedExternalAuth")
+                    </h2>
+                    @if (Model.AssociatedExternalAuthRecords.Count > 0)
+                    {
+                        //existing associated external records
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <colgroup>
+                                    <col />
+                                    <col />
+                                    <col />
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th class="auth-method-name">
+                                            @T("Account.AssociatedExternalAuth.AuthMethodName")
+                                        </th>
+                                        <th class="email">
+                                            @T("Account.AssociatedExternalAuth.Email")
+                                        </th>
+                                        <th class="external-id">
+                                            @T("Account.AssociatedExternalAuth.ExternalIdentifier")
+                                        </th>
+                                        @if (Model.AllowCustomersToRemoveAssociations)
+                                        {
+                                            <th class="remove">
+                                                @T("Account.AssociatedExternalAuth.Remove")
+                                            </th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.AssociatedExternalAuthRecords)
+                                    {
+                                        <tr>
+                                            <td class="auth-method-name">
+                                                @item.AuthMethodName
+                                            </td>
+                                            <td class="email">
+                                                @item.Email
+                                            </td>
+                                            <td class="external-id">
+                                                @CommonHelper.EnsureMaximumLength(item.ExternalIdentifier, 40, "...")
+                                            </td>
+                                            @if (Model.AllowCustomersToRemoveAssociations)
+                                            {
+                                                <td class="remove">
+                                                    <a href="#" onclick="return removeexternalassociation(@item.Id)">@T("Account.AssociatedExternalAuth.Remove")</a>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    @if (Model.NumberOfExternalAuthenticationProviders > Model.AssociatedExternalAuthRecords.Count)
+                    {
+                        //we can add more external records
+                        var loginUrl = Url.RouteUrl(NopRouteNames.General.LOGIN, null, webHelper.GetCurrentRequestProtocol());
+                        <div class="form-fields add-more-external-records">
+                            @T("Account.AssociatedExternalAuth.AddMoreRecords")
+                            <a href="@loginUrl">@loginUrl</a>
+                        </div>
+                    }
+                </section>
+            }
+
+            @if (Model.GdprConsents.Count > 0)
+            {
+                <section class="fieldset">
+                    <h2 class="title">
+                        @T("Account.UserAgreement")
+                    </h2>
+                    <div class="form-fields">
+                        @foreach (var consent in Model.GdprConsents)
+                        {
+                            if (consent.IsRequired)
+                            {
+                                <script asp-location="Footer">
+                                    $(function() {
+                                        $('#save-info-button').on('click', function() {
+                                            if ($('#consent@(consent.Id)').is(':checked')) {
+                                                    //do some stuff
+                                                    return true;
+                                                } else {
+                                                    //just show validation errors, don't post
+                                               alert('@Html.Raw(JavaScriptEncoder.Default.Encode(consent.RequiredMessage))');
+                                                    return false;
+                                                }
+                                            });
+                                    });
+                                </script>
+                            }
+                            <div class="inputs accept-consent">
+                                <input id="consent@(consent.Id)" type="checkbox" name="consent@(consent.Id)" checked="@consent.Accepted" />
+                                <label for="consent@(consent.Id)">@consent.Message</label>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+            <section class="buttons">
+                <button type="submit" id="save-info-button" name="save-info-button" class="button-1 save-customer-info-button">@T("Common.Save")</button>
+            </section>
+        </form>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerInfoBottom, additionalData = Model })
+    </div>
+</div>
+
+<script asp-location="Footer">
+    function removeexternalassociation(itemId) {
+        if (confirm('@T("Common.AreYouSure")')) {
+            var postData = {
+                id: itemId
+            };
+            addAntiForgeryToken(postData);
+            $.ajax({
+                cache: false,
+                type: "POST",
+                url: "@Url.RouteUrl(NopRouteNames.Ajax.CUSTOMER_REMOVE_EXTERNAL_ASSOCIATION)",
+                data: postData,
+                dataType: "json",
+                success: function (data, textStatus, jqXHR) {
+                    location.href = data.redirect;
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert('Failed to delete');
+                }
+            });
+        }
+        return false;
+    }
+</script>

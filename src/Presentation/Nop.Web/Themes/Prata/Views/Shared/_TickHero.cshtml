@@ -1,0 +1,18 @@
+@using Nop.Core
+@inject IWorkContext tickWorkContext
+@using System.Text.Json
+@{
+    Layout = null;
+    var isArabic = (await tickWorkContext.GetWorkingLanguageAsync()).Rtl;
+    string L(string ar, string en) => isArabic ? ar : en;
+    NopHtml.AppendPageCssClassParts("html-home-page");
+    var catalogPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "App_Data", "tick-catalog.json");
+    using var catalog = JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(catalogPath));
+    var hero = catalog.RootElement.EnumerateArray().FirstOrDefault(p => p.GetProperty("Name").GetString()!.Contains("Waterbury"));
+    if (hero.ValueKind == JsonValueKind.Undefined) { hero = catalog.RootElement[0]; }
+}
+<section class="tick-prata-hero">
+<div><p class="eyebrow">TICK / WATCH COLLECTION</p><h1>@L("وقتك، بطريقتك.", "Your time. Your way.")</h1><p>@L("اكتشف ساعتك بين الكلاسيكي والرياضي، أو دع مساعدنا الذكي يختار معك.", "Discover classic and sport watches. Find your next everyday companion, or let our AI assistant guide your choice.")</p><a class="tick-cta" href="/mens-watches">@L("اكتشف الساعات", "Explore watches")</a><a class="tick-cta" href="/tick-assistant">@L("ساعدني أختار", "AI watch finder")</a></div>
+<a href="@hero.GetProperty("Url").GetString()"><img src="@hero.GetProperty("Image").GetString()" alt="@hero.GetProperty("Name").GetString()" fetchpriority="high" /></a>
+</section>
+

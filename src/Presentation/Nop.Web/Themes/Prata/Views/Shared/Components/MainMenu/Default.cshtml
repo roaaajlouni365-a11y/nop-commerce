@@ -1,0 +1,149 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model MenuModel
+
+@using Nop.Core.Domain.Menus;
+
+<script src="~/js/public.menu.js" asp-location="Footer"></script>
+<script asp-location="Footer">
+    mainMenu.init('.menu-container .menu__toggle, .menu-container .menu__item-toggle', 'menu-dropdown--active');
+</script>
+
+<div id="menu-@Model.Id" class="menu__toggle me-2" role="button" aria-label="menu">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="16" viewBox="0 0 18 16" fill="none">
+        <path d="M0.39375 5.78442C0.39375 5.56731 0.479995 5.35909 0.633513 5.20558C0.787031 5.05206 0.995245 4.96581 1.21235 4.96581H12.7429C12.96 4.96581 13.1682 5.05206 13.3217 5.20558C13.4753 5.35909 13.5615 5.56731 13.5615 5.78442C13.5615 6.00152 13.4753 6.20974 13.3217 6.36325C13.1682 6.51677 12.96 6.60302 12.7429 6.60302H1.21235C0.995245 6.60302 0.787031 6.51677 0.633513 6.36325C0.479995 6.20974 0.39375 6.00152 0.39375 5.78442ZM0.39375 1.31001C0.39375 1.0929 0.479995 0.884687 0.633513 0.731169C0.78703 0.577652 0.995245 0.491406 1.21235 0.491406H16.8728C17.0899 0.491406 17.2981 0.577652 17.4516 0.73117C17.6051 0.884686 17.6914 1.0929 17.6914 1.31001C17.6914 1.52712 17.6051 1.73533 17.4516 1.88885C17.2981 2.04236 17.0899 2.12861 16.8728 2.12861H1.21235C0.995245 2.12861 0.787031 2.04236 0.633513 1.88885C0.479995 1.73533 0.39375 1.52711 0.39375 1.31001ZM0.39375 10.2588C0.39375 10.0417 0.479995 9.8335 0.633513 9.67998C0.787031 9.52647 0.995245 9.44022 1.21235 9.44022H16.8728C17.0899 9.44022 17.2981 9.52647 17.4516 9.67998C17.6051 9.8335 17.6914 10.0417 17.6914 10.2588C17.6914 10.4759 17.6051 10.6841 17.4516 10.8377C17.2981 10.9912 17.0899 11.0774 16.8728 11.0774H1.21235C0.995245 11.0774 0.787031 10.9912 0.633513 10.8377C0.479995 10.6841 0.39375 10.4759 0.39375 10.2588ZM0.39375 14.7332C0.39375 14.5161 0.479995 14.3079 0.633513 14.1544C0.787031 14.0009 0.995245 13.9146 1.21235 13.9146H12.7429C12.96 13.9146 13.1682 14.0009 13.3217 14.1544C13.4753 14.3079 13.5615 14.5161 13.5615 14.7332C13.5615 14.9503 13.4753 15.1586 13.3217 15.3121C13.1682 15.4656 12.96 15.5518 12.7429 15.5518H1.21235C0.995244 15.5518 0.78703 15.4656 0.633513 15.3121C0.479995 15.1586 0.39375 14.9503 0.39375 14.7332Z" fill="#25306E" stroke="white" stroke-width="0.6"></path>
+    </svg>
+    @* @Model.Name *@
+</div>
+<span class="drawer-overlay"></span>
+
+<nav class="menu-container menu-dropdown menu-drawer">
+    <div role="menu" class="menu @Model.CssClass" aria-labelledby="menu-@Model.Id">
+        <div class="drawer-header text-right">
+            <button type="button" class="drawer-close-button menu-close-button" title="Close" aria-label="Close Menu">
+                <svg focusable="false" width="14" height="14" class="icon icon--close" viewBox="0 0 14 14">
+                    <path d="M13 13L1 1M13 1L1 13" stroke="currentColor" stroke-width="2" fill="none"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="d-lg-none">
+            <div class="mob-menu-header d-flex justify-content-between align-items-center">
+                <div class="header-logo">
+                    @await Component.InvokeAsync(typeof(LogoViewComponent))
+                </div>
+                <div class="login-menu">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="@Url.RouteUrl("CustomerInfo")" class="d-flex flex-column align-items-center gap-1">
+                            
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 11 14" fill="none">
+                                <path d="M5.7999 5.8C7.12539 5.8 8.1999 4.72548 8.1999 3.4C8.1999 2.07452 7.12539 1 5.7999 1C4.47442 1 3.3999 2.07452 3.3999 3.4C3.3999 4.72548 4.47442 5.8 5.7999 5.8Z" stroke="white" stroke-width="0.573213"></path>
+                                <path d="M10.5982 10.6001C10.6 10.5017 10.6 10.4015 10.6 10.3001C10.6 8.8091 8.4508 7.6001 5.8 7.6001C3.1492 7.6001 1 8.8091 1 10.3001C1 11.7911 1 13.0001 5.8 13.0001C7.1386 13.0001 8.104 12.9059 8.8 12.7379" stroke="white" stroke-width="0.573213" stroke-linecap="round"></path>
+                            </svg>
+                            <span class="icon-title text-white font-sm">
+                                @T("Account.MyAccount")
+                            </span>
+                        </a>
+                    
+                    }
+                    else
+                    {
+                      
+                        <a href="@Url.RouteUrl("Login")" class="d-flex flex-column align-items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 11 14" fill="none">
+                                <path d="M5.7999 5.8C7.12539 5.8 8.1999 4.72548 8.1999 3.4C8.1999 2.07452 7.12539 1 5.7999 1C4.47442 1 3.3999 2.07452 3.3999 3.4C3.3999 4.72548 4.47442 5.8 5.7999 5.8Z" stroke="white" stroke-width="0.573213"></path>
+                                <path d="M10.5982 10.6001C10.6 10.5017 10.6 10.4015 10.6 10.3001C10.6 8.8091 8.4508 7.6001 5.8 7.6001C3.1492 7.6001 1 8.8091 1 10.3001C1 11.7911 1 13.0001 5.8 13.0001C7.1386 13.0001 8.104 12.9059 8.8 12.7379" stroke="white" stroke-width="0.573213" stroke-linecap="round"></path>
+                            </svg>
+                            <span class="icon-title text-white font-sm">
+                                @T("Account.Login")/@T("Account.Register")
+                            </span>
+                        </a>
+                    }
+                  
+                </div>
+            </div>
+        </div>
+        <div class="drawer-content">
+            @foreach (var menuItem in Model.Items)
+            {
+                @if (menuItem.ChildrenItems.Any())
+                {
+                    @switch (menuItem.Template)
+                    {
+                        case MenuItemTemplate.Grid:
+                            @await Html.PartialAsync("_MenuItem.Grid.cshtml", menuItem)
+                            break;
+                        default:
+                            @await Html.PartialAsync("_MenuItem.List.cshtml", menuItem)
+                            break;
+                    }
+                }
+                else
+                {
+                    <div class="menu__item @menuItem.CssClass @(menuItem.ChildrenItems.Any() ? "" : "position-relative")" role="menuitem">
+                        @await Html.PartialAsync("_MenuItem.cshtml", menuItem)
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</nav>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const menuToggle = document.querySelector(".menu__toggle");
+    const drawerOverlay = document.querySelector(".drawer-overlay");
+    const menuDrawer = document.querySelector(".menu-drawer");
+    const closeButton = document.querySelector(".menu-close-button");
+
+    function openMenu() {
+    menuDrawer.classList.add("active");
+    drawerOverlay.classList.add("active");
+    document.body.classList.add("menu-overflow-hidden");
+    }
+
+    function closeMenu() {
+    menuDrawer.classList.remove("active");
+    drawerOverlay.classList.remove("active");
+    document.body.classList.remove("menu-overflow-hidden");
+    }
+
+    menuToggle?.addEventListener("click", openMenu);
+
+    closeButton?.addEventListener("click", closeMenu);
+
+    drawerOverlay?.addEventListener("click", function (event) {
+    if (event.target === drawerOverlay) {
+    closeMenu();
+    }
+    });
+
+    });
+</script>
+<script>
+    $('.drawer-content > .menu__item').each(function (index) {
+    this.style.setProperty('--menu-index', index);
+    });
+</script>

@@ -1,0 +1,24 @@
+@using Nop.Core
+@inject IWorkContext chatContext
+@{ var chatArabic = (await chatContext.GetWorkingLanguageAsync()).Rtl; }
+<aside id="tick-chat" data-language="@(chatArabic ? "ar" : "en")">
+    <button id="tick-chat-open" class="tick-chat-launch" type="button" aria-controls="tick-chat-panel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 11a9 9 0 0 1-9 9H4l-3 2 1-7a9 9 0 1 1 19-4Z"/><path d="M7 10h10M7 14h6"/></svg>
+        <span>TICK AI</span>
+    </button>
+    <section id="tick-chat-panel" class="tick-chat-panel" role="dialog" aria-labelledby="tick-chat-title" hidden>
+        <header class="tick-chat-head"><div><h2 id="tick-chat-title">TICK AI</h2><p id="tick-chat-subtitle"></p></div>
+            <button id="tick-chat-language" type="button"></button><button id="tick-chat-close" type="button" aria-label="Close chat / إغلاق المحادثة">×</button></header>
+        <div id="tick-chat-messages" class="tick-chat-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <div id="tick-chat-choices" class="tick-chat-choices"></div>
+        <form id="tick-chat-form" class="tick-chat-form">
+            @Html.AntiForgeryToken()
+            <label class="tick-chat-sr" for="tick-chat-input">Message / الرسالة</label>
+            <input id="tick-chat-input" maxlength="500" autocomplete="off" required />
+            <button id="tick-chat-send" type="submit"></button>
+        </form>
+        <footer class="tick-chat-foot"><span id="tick-chat-note"></span><button id="tick-chat-reset" type="button"></button></footer>
+    </section>
+</aside>
+<!link rel="stylesheet" href="/tick/chat.css?v=2" />
+<script src="~/tick/chat.js" asp-append-version="true" defer></script>

@@ -1,0 +1,294 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model SearchBoxModel
+
+@{
+    const string categoryFormName = "cid";
+    const string termFormName = "q";
+    const string searchBoxId = "small-searchterms";
+}
+@if (Model.ShowSearchBox)
+{
+
+    <button class="search-btn" aria-label="@T("Search")">
+        <svg focusable="false"
+        width="18"
+        height="18"
+        class="icon--header-search"
+        viewBox="0 0 18 18">
+            <path d="M12.336 12.336c2.634-2.635 2.682-6.859.106-9.435-2.576-2.576-6.8-2.528-9.435.106C.373 5.642.325 9.866 2.901 12.442c2.576 2.576 6.8 2.528 9.435-.106zm0 0L17 17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2">
+            </path>
+        </svg>
+        <span class="search-text d-none d-lg-block">
+            <span>Search For </span>
+            <span class="final_webst"></span>
+        </span>
+    </button>
+
+
+    <div class="search-drawer">
+        <div class="search-header">
+
+            <form asp-route="@NopRouteNames.General.SEARCH" method="get" id="small-search-box-form">
+                <button type="submit" class="search-box-button" title="@T("Search.Button")" aria-label="@T("Search.Button")">
+                    <svg focusable="false" width="18" height="18" class="desktop_view icon icon--header-search   " viewBox="0 0 18 18">
+                        <path d="M12.336 12.336c2.634-2.635 2.682-6.859.106-9.435-2.576-2.576-6.8-2.528-9.435.106C.373 5.642.325 9.866 2.901 12.442c2.576 2.576 6.8 2.528 9.435-.106zm0 0L17 17" fill="none" stroke="currentColor" stroke-width="2"></path>
+                    </svg>
+                </button>
+                <input type="text"
+                class="search-box-text"
+                id="@searchBoxId"
+                autocomplete="off"
+                name="@termFormName"
+                placeholder="Search For "
+                aria-label="@T("Search.SearchBox.Text.Label")" />
+                @if (Model.ShowSearchBoxCategories)
+                    {
+                        <select asp-for="SearchCategoryId" name="@categoryFormName" asp-items="Model.AvailableCategories" class="search-box-category"></select>
+                        <script asp-location="Footer">
+                            $(function () {
+                            $('#@Html.IdFor(m => m.SearchCategoryId)').on('change', function () {
+                            $('#@searchBoxId').focus();
+                            });
+                            });
+                        </script>
+                    }
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SearchBoxBeforeSearchButton, additionalData = Model })
+
+
+                    <script asp-location="Footer">
+                        $("#small-search-box-form").on("submit", function (event) {
+
+                        event.preventDefault();
+
+                        @if (Model.SearchTermMinimumLength > 0)
+                            {
+                                <text>
+                                    if ($("#@searchBoxId").val() == "") {
+                                    alert('@Html.Raw(JavaScriptEncoder.Default.Encode(T("Search.EnterSearchTerms").Text))');
+                                    $("#@searchBoxId").focus();
+                                    return;
+                                    }
+                                </text>
+                            }
+
+                            var form = document.getElementById('small-search-box-form');
+                            var formData = new FormData(form);
+
+                            @if (Model.ShowSearchBoxCategories)
+                            {
+                                <text>
+                                    var selectedCategory = formData.get('@categoryFormName');
+                                    if (selectedCategory && selectedCategory != '0') {
+                                    formData.append('advs', true);
+                                    formData.append('isc', true);
+                                    }
+                                </text>
+                            }
+
+                            window.location.href = `@Url.RouteUrl(NopRouteNames.General.SEARCH)?${new URLSearchParams(formData).toString()}`;
+                            });
+                        </script>
+
+                        @if (Model.AutoCompleteEnabled)
+                    {
+                      
+<script asp-location="Footer">
+    $(function() {
+        var cache = new Map();
+        var showLinkToResultSearch;
+        var searchText;
+
+        $('#@searchBoxId').autocomplete({
+            delay: 500,
+            minLength: 0,
+
+            source: function (request, response) {
+                var term = request.term && request.term.trim().toLowerCase();
+
+                @if (Model.SearchHistoryEnabled)
+                {
+                    <text>
+                        if (term.length == 0) {
+                            $.getJSON('@(Url.RouteUrl(NopRouteNames.Ajax.PRODUCT_SEARCH_HISTORY_AUTOCOMPLETE))', function (data, status, xhr) {
+                                response(data);
+                            });
+                            return;
+                        }
+                    </text>
+                }
+
+                if (term.length < @Model.SearchTermMinimumLength) {
+                    response();
+                    return;
+                }
+
+                var categoryElement = $('#@Html.IdFor(m => m.SearchCategoryId)');
+                var categoryId = categoryElement.length == 0 ? 0 : categoryElement.val();
+
+                var query = { term, categoryId };
+                var cacheKey = JSON.stringify(query);
+
+                if (cache.has(cacheKey)) {
+                    response(cache.get(cacheKey));
+                    return;
+                }
+
+                $.getJSON('@(Url.RouteUrl(NopRouteNames.Ajax.PRODUCT_SEARCH_AUTOCOMPLETE))', query, function (data, status, xhr) {
+                    cache.set(cacheKey, data);
+                    response(data);
+                });
+            },
+
+            appendTo: '.search-box',
+
+            select: function(event, ui) {
+                $("#@searchBoxId").val(ui.item.label);
+                setLocation(ui.item.producturl);
+                return false;
+            },
+
+            // Append link to the end of list
+            open: function(event, ui) {
+                // Display link to search page
+                if (showLinkToResultSearch) {
+                    searchText = document.getElementById("@searchBoxId").value;
+
+                    $(".ui-autocomplete").append(
+                        $("<li>", {
+                            class: "ui-menu-item",
+                            role: "presentation"
+                        }).append(
+                            $("<a>", {
+                                href: "/search?q=" + encodeURIComponent(searchText)
+                            }).text("@T("Search.SearchBox.SearchPageLink")")
+                        )
+                    );
+                }
+            }
+        })
+
+        .focus(function () {
+            $(this).autocomplete('search', $(this).val());
+        })
+
+        .data("ui-autocomplete")._renderItem = function(ul, item) {
+            // HTML encode
+            var t = htmlEncode(item.label);
+
+            showLinkToResultSearch = item.showlinktoresultsearch;
+
+            var li = $("<li class='search-box-item'></li>");
+            li.data("item.autocomplete", item);
+
+            var link = $("<a class='search-box-link'></a>");
+
+            if (item.IsKeyword) {
+                link.prop(
+                    "href",
+                    "@Url.RouteUrl(NopRouteNames.General.SEARCH)?q=" + encodeURIComponent(item.label)
+                );
+            }
+            else {
+                @if (Model.ShowProductImagesInSearchAutoComplete)
+                {
+                    <text>
+                        link.append(
+                            $("<img>")
+                                .attr("src", item.productpictureurl)
+                                .attr("width", "@Model.AutoCompleteSearchThumbPictureSize")
+                                .attr("alt", "")
+                        );
+                    </text>
+                }
+            }
+
+            link.append(
+                $("<span>", {
+                    class: "autocomplete-product"
+                }).append(
+                    $("<span></span>").html(t)
+                )
+            );
+
+            // Right arrow SVG icon added from nopCommerce 4.9
+if (!item.IsKeyword) {
+    link.append(
+        '<svg focusable="false" width="17" height="14" ' +
+        'class="icon icon--nav-arrow-right icon--direction-aware" ' +
+        'viewBox="0 0 17 14" aria-hidden="true">' +
+        '<path d="M0 7h15M9 1l6 6-6 6" ' +
+        'stroke="currentColor" stroke-width="2" fill="none"></path>' +
+        '</svg>'
+    );
+}
+
+            li.append(link);
+
+            if (item.IsKeyword) {
+                var removeBtn = $("<span class='search-box-remove'>x</span>");
+
+                removeBtn.on("click", function(e) {
+                    e.preventDefault();
+
+                    var postData = { term: t };
+                    addAntiForgeryToken(postData);
+
+                    $.post(
+                        "@Url.RouteUrl(NopRouteNames.Ajax.DELETE_PRODUCT_SEARCH_TERMS)",
+                        postData,
+                        function() {
+                            $('#@searchBoxId').autocomplete("search", "");
+                        }
+                    );
+
+                    return false;
+                });
+
+                li.append(removeBtn);
+            }
+
+            return li.appendTo(ul);
+        };
+    });
+</script>
+
+                    }
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.SearchBox, additionalData = Model })
+                
+                </form>
+                 <button type="button" class="drawer-close-button search-close" title="Close" aria-label="Close Menu">
+                    <svg focusable="false" width="14" height="14" class="icon icon--close" viewBox="0 0 14 14">
+                        <path d="M13 13L1 1M13 1L1 13" stroke="currentColor" stroke-width="2" fill="none"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="search-drawer-overlay"></div>
+
+}

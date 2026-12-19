@@ -1,0 +1,44 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model IList<PollModel>
+@using Nop.Web.Components;
+
+@if (Model.Count > 0)
+{
+
+    <section class="home-page-polls mb-80">
+        <h2 class="title">
+            @T("Plugins.Misc.Polls.Title")
+        </h2>
+        <div class="poll-bg" style="background-image: url('@(await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "PRATA_POLLS_IMAGE" }))');">
+            <div class="custom-container">
+                @foreach (var poll in Model)
+                { 
+                    @await Html.PartialAsync("~/Plugins/Misc.Polls/Public/Views/_Poll.cshtml", poll)
+                }
+            </div>
+        </div>
+    </section>
+}

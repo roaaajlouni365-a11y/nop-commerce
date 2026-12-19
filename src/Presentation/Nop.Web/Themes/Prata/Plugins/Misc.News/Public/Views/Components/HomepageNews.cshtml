@@ -1,0 +1,94 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model HomepageNewsItemsModel
+@using Nop.Web.Components;
+@if (Model.NewsItems.Any())
+{
+    <section class="news-list-homepage mb-80">
+        <div class="custom-container">
+
+            <h2 class="title">
+                @T("Plugins.Misc.News.Title")
+            </h2>
+            <div class="news-items">
+                   <div class="swiper NewsSwiper">
+                       <div class="swiper-wrapper">
+                            @foreach (var item in Model.NewsItems)
+                            {
+                                <div class="swiper-slide">
+                                    <article class="article-item">
+                                        <a class="article-img" href="@(await NopUrl.RouteGenericUrlAsync<NewsItem>(new { SeName = item.SeName }))">
+                                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = "HOMEPAGE_NEWS_ITEM_IMAGE", additionalData = item })
+                                            <span class="detail-button">
+                                                <svg focusable="false" width="15" height="12" class="icon" viewBox="0 0 17 14">
+                                                    <path d="M0 7h15M9 1l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"></path>
+                                                </svg>
+                                            </span>
+                                        </a>
+                                        <div class="news-item">
+                                                <header class="news-head">
+                                                    <a class="news-title" href="@(await NopUrl.RouteGenericUrlAsync<NewsItem>(new { SeName = item.SeName }))">
+                                                        <h3>@item.Title</h3>
+                                                    </a>
+                                                    <time datetime="@item.CreatedOn.ToString("yyyy-MM-dd")" class="news-date">-@item.CreatedOn.ToString("D")</time>
+                                                </header>
+                                                <section class="news-body">
+                                                    @Html.Raw(item.Short)
+                                                </section>
+                                       </div>
+                                    </article>
+                                 </div>
+                            }
+                      </div>
+                       <div class="swiper-pagination" style="bottom:0 !important"></div>
+                 </div>
+            </div>
+            <div class="view-all">
+                <a href="@Url.RouteUrl(NewsDefaults.Routes.Public.NewsArchive)">@T("Plugins.Misc.News.ViewAll")</a>
+            </div>
+        </div>
+    </section>
+        <script>
+        var swiper = new Swiper(".NewsSwiper", {
+        slidesPerView: 1,
+        spaceBetween: 24,
+
+        breakpoints: {
+        640: {
+        slidesPerView: 2
+        },
+       
+        1024: {
+        slidesPerView: 3 // desktop
+        }
+        },
+        pagination: {
+        el: ".swiper-pagination",
+        clickable: true
+        }
+        });
+
+    </script>
+}

@@ -1,0 +1,328 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model MiniShoppingCartModel
+
+@using Nop.Core.Domain.Catalog
+
+<div id="flyout-cart" class="flyout-cart">
+    <div class="mini-shopping-cart d-flex flex-column h-100">
+        <div class="minicart-header d-flex justify-content-between align-items-center gap-1">
+            <div class="count">
+                @if (Model.TotalProducts == 0)
+                {
+                    @T("ShoppingCart.Mini.NoItems")
+                }
+                else
+                {
+                    <a href="@Url.RouteUrl(NopRouteNames.General.CART)">
+                        @string.Format(T("ShoppingCart.Mini.Items").Text, Model.TotalProducts)
+                    </a>
+                    @* @Html.Raw(string.Format(T("ShoppingCart.Mini.ItemsText").Text, $"<a href=\"{Url.RouteUrl(NopRouteNames.General.CART)}\">{string.Format(T("ShoppingCart.Mini.Items").Text, Model.TotalProducts)}</a>")) *@
+                }
+            </div>
+            <button type="button" class="drawer-close-button flyout-cart-close" title="Close" aria-label="Close Menu">
+                <svg focusable="false" width="14" height="14" class="icon icon--close" viewBox="0 0 14 14">
+                    <path d="M13 13L1 1M13 1L1 13" stroke="currentColor" stroke-width="2" fill="none"></path>
+                </svg>
+            </button>
+        </div>
+   
+        @if (Model.TotalProducts > 0)
+        {
+            <div class="items">
+                @for (var i = 0; i < Model.Items.Count; i++)
+                {
+                    var item = Model.Items[i];
+                    <div class="item @(i == 0 ? "first" : null) d-flex position-relative">
+                        @if (Model.ShowProductImages)
+                        {
+                            <div class="picture">
+
+                                <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(
+                                                                       new { SeName = item.ProductSeName }))"
+               title="@item.Picture.Title">
+
+                <img alt="@item.Picture.AlternateText"
+                     src="@item.Picture.ImageUrl"
+                     title="@item.Picture.Title" />
+
+            </a>
+
+        </div>
+    }
+
+    <div class="product">
+
+        <div class="name">
+
+            <a href="@(await NopUrl.RouteGenericUrlAsync<Product>(
+                                                   new { SeName = item.ProductSeName }))">
+                @item.ProductName
+            </a>
+
+        </div>
+
+        @if (!string.IsNullOrEmpty(item.AttributeInfo))
+        {
+            <div class="attributes">
+                @Html.Raw(item.AttributeInfo)
+            </div>
+        }
+
+        <div class="price d-md-none">
+            <span class="d-none">
+                @T("ShoppingCart.Mini.UnitPrice"):
+            </span>
+
+            <span>
+                @item.UnitPrice
+            </span>
+        </div>
+
+        <div class="d-flex gap-3 mt-3">
+
+            <div class="quantity">
+                @T("ShoppingCart.Mini.Quantity"):
+                <span>
+                    @item.Quantity
+                </span>
+            </div>
+
+            <button type="button"
+                    class="remove-btn-cart"
+                    onclick="removeMiniCartItem(@item.Id); return false;">
+                @T("ShoppingCart.Mini.Remove")
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="price d-none d-md-block">
+
+        <span class="d-none">
+            @T("ShoppingCart.Mini.UnitPrice"):
+        </span>
+
+        <span>
+            @item.UnitPrice
+        </span>
+
+    </div>
+
+</div>
+                }
+
+</div>
+
+<div class="mini-cart-footer">
+
+    <div class="totals d-flex justify-content-between align-items-center">
+        @T("ShoppingCart.Totals.SubTotal"):
+        <strong>
+            @Model.SubTotal
+        </strong>
+    </div>
+
+    <div class="buttons">
+
+        @if (Model.DisplayShoppingCartButton)
+        {
+            <button type="button"
+                    class="button-1 cart-button"
+                    onclick="setLocation('@Url.RouteUrl(NopRouteNames.General.CART)')">
+                @T("ShoppingCart.Mini.ViewCart")
+            </button>
+        }
+
+        @if (Model.DisplayCheckoutButton)
+        {
+            var checkoutUrl = "";
+
+            if (Model.AnonymousCheckoutAllowed &&
+                Model.CurrentCustomerIsGuest)
+            {
+                checkoutUrl = Url.RouteUrl(
+                    NopRouteNames.Standard.LOGIN_CHECKOUT_AS_GUEST,
+                    new
+                    {
+                        returnUrl = Url.RouteUrl(
+                            NopRouteNames.General.CART)
+                    });
+            }
+            else
+            {
+                checkoutUrl =
+                    Url.RouteUrl(NopRouteNames.Standard.CHECKOUT);
+            }
+
+            <button type="button"
+                    class="button-1 checkout-button"
+                    onclick="setLocation('@checkoutUrl')">
+                @T("Checkout.Button")
+            </button>
+        }
+
+    </div>
+
+</div>
+        }
+
+</div>
+</div>
+
+<script asp-location="Footer">
+    (function ($) {
+        "use strict";
+
+        // Update the mini-cart and top-cart quantity from rendered page HTML.
+        function updateMiniCartFromPage(response) {
+            var $page = $('<div>').append(
+                $.parseHTML(response, document, true)
+            );
+
+            // Update mini-cart content without replacing its main container.
+            var $newFlyoutCart = $page.find('#flyout-cart').first();
+            var $currentFlyoutCart = $('#flyout-cart');
+
+            if ($newFlyoutCart.length && $currentFlyoutCart.length) {
+                $currentFlyoutCart.html($newFlyoutCart.html());
+            }
+
+            // Update the header cart quantity.
+            if (typeof AjaxCart !== 'undefined' &&
+                AjaxCart.topcartselector) {
+
+                var $newTopCart = $page
+                    .find(AjaxCart.topcartselector)
+                    .first();
+
+                var $currentTopCart = $(
+                    AjaxCart.topcartselector
+                ).first();
+
+                if ($newTopCart.length && $currentTopCart.length) {
+                    $currentTopCart.html($newTopCart.html());
+                }
+            }
+
+            return $('#flyout-cart .items .item').length;
+        }
+
+        // Refresh the mini-cart from the latest server-rendered page.
+        window.refreshMiniCart = function () {
+            $.ajax({
+                cache: false,
+                type: 'GET',
+                url: window.location.href,
+                dataType: 'html',
+
+                success: function (response) {
+                    updateMiniCartFromPage(response);
+                },
+
+                error: function (xhr, status, error) {
+                    console.error(
+                        'Unable to refresh mini-cart:',
+                        error
+                    );
+                }
+            });
+        };
+
+        // Fix nopCommerce AJAX Add to Cart handling.
+        function installAjaxCartFix() {
+            if (typeof AjaxCart === 'undefined' ||
+                typeof AjaxCart.success_process !== 'function' ||
+                AjaxCart._prataFlyoutCartFixInstalled) {
+                return;
+            }
+
+            var originalSuccessProcess = AjaxCart.success_process;
+
+            AjaxCart.success_process = function (response) {
+                // Ensure nopCommerce targets the correct mini-cart.
+                AjaxCart.flyoutcartselector = '#flyout-cart';
+
+                // Preserve nopCommerce notifications, cart updates,
+                // wishlist updates, and redirect functionality.
+                return originalSuccessProcess.apply(
+                    this,
+                    arguments
+                );
+            };
+
+            AjaxCart._prataFlyoutCartFixInstalled = true;
+        }
+
+        // Install the fix after the page scripts are ready.
+        installAjaxCartFix();
+        $(installAjaxCartFix);
+
+        // Remove an item from the mini-cart.
+        window.removeMiniCartItem = function (itemId) {
+            var postData = {
+                removefromcart: itemId,
+                updatecart: 'Update shopping cart'
+            };
+
+            addAntiForgeryToken(postData);
+
+            $.ajax({
+                cache: false,
+                type: 'POST',
+                url: '@Url.RouteUrl(NopRouteNames.General.CART)',
+                data: postData,
+                dataType: 'html',
+
+                success: function (response) {
+                    var remainingItems =
+                        updateMiniCartFromPage(response);
+
+                    // Close the drawer when the last item is removed.
+                    if (remainingItems === 0) {
+                        $('#flyout-cart')
+                            .find('.flyout-cart-close')
+                            .trigger('click');
+                    }
+                },
+
+                error: function (xhr, status, error) {
+                    console.error(
+                        'Unable to remove mini-cart item:',
+                        error
+                    );
+
+                    alert(
+                        'Unable to remove the item from the cart.'
+                    );
+                }
+            });
+
+            return false;
+        };
+
+    })(jQuery);
+</script>

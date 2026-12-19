@@ -1,0 +1,179 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@using Nop.Services.Catalog
+@inject ICategoryService CategoryService
+
+@{
+    var categories = await CategoryService.GetAllCategoriesAsync(showHidden: false);
+    var searchWords = categories.Where(x => x.Published).OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name).Select(x => x.Name).Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+    var wordsJson = System.Text.Json.JsonSerializer.Serialize(searchWords);
+}
+
+<header class="header position-relative">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="header-upper position-relative bg-white">
+        <div class="custom-container">
+            <div class="d-flex justify-content-between gap-2 align-items-center">
+                <div class="header-selectors-wrapper">
+                    @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+                    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+                </div>
+                <div class="header-links-wrapper">
+                    @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                    @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+                </div>
+            </div>
+        
+        </div>
+      
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    <div class="header-lower">
+        <div class="custom-container">
+            <div class="d-flex justify-content-lg-between align-items-center gap-2">
+                <div class="header-menu">
+                    @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+                </div>
+                <div class="header-logo">
+                    @await Component.InvokeAsync(typeof(LogoViewComponent))
+                </div>
+                <ul class="d-flex align-items-center gap-2 gap-lg-4 header-list justify-content-end">
+                    <li class="search-box store-search-box">
+                        @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>
+@* Move cart section from header-upper to header-lower *@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const cart = document.querySelector("#topcartlink");
+    const headerActions = document.querySelector(".header-list");
+
+    if (cart && headerActions) {
+    headerActions.appendChild(cart);
+    }
+    });
+</script>
+<script>
+    $(function () {
+    var $header = $('.header-lower');
+    var headerHeight = $header.outerHeight();
+
+    $(window).on('scroll', function () {
+        if ($(this).scrollTop() > 50) {
+            $header.addClass('is-sticky');
+            $('body').css('padding-top', headerHeight);
+        } else {
+            $header.removeClass('is-sticky');
+            $('body').css('padding-top', '');
+        }
+    });
+});
+</script>
+@* Search input placeholder *@
+<script asp-location="Footer">
+    $(function () {
+        const words = @Html.Raw(wordsJson);
+        if (!words || words.length === 0) return;
+
+        function typeText(element, isPlaceholder = false) {
+            let wordIndex = 0, charIndex = 0, isDeleting = false;
+
+            function type() {
+                const currentWord = words[wordIndex];
+                if (!isDeleting) {
+                    const text = currentWord.substring(0, charIndex + 1);
+                    if (isPlaceholder) $(element).attr('placeholder', 'Search For ' + text);
+                    else $(element).text(text);
+                    charIndex++;
+                    if (charIndex >= currentWord.length) {
+                        isDeleting = true;
+                        setTimeout(type, 1800);
+                        return;
+                    }
+                    setTimeout(type, 100);
+                } else {
+                    const text = currentWord.substring(0, charIndex - 1);
+                    if (isPlaceholder) $(element).attr('placeholder', 'Search For ' + text);
+                    else $(element).text(text);
+                    charIndex--;
+                    if (charIndex <= 0) {
+                        isDeleting = false;
+                        wordIndex = (wordIndex + 1) % words.length;
+                        setTimeout(type, 400);
+                        return;
+                    }
+                    setTimeout(type, 60);
+                }
+            }
+
+            type();
+        }
+
+        $('.final_webst').each(function () { typeText(this); });
+        $('.store-search-box .search-box-text').each(function () { typeText(this, true); });
+    });
+</script>
+
+@* Search sidebar code *@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const searchBtn = document.querySelector(".search-btn");
+    const searchdrawerOverlay = document.querySelector(".search-drawer-overlay");
+    const searchDrawer = document.querySelector(".search-drawer");
+    const closeButton = document.querySelector(".search-close");
+
+    function openMenu() {
+    searchDrawer.classList.add("active");
+    searchdrawerOverlay.classList.add("active");
+    document.body.classList.add("search-overflow-hidden");
+    }
+
+    function closeMenu() {
+    searchDrawer.classList.remove("active");
+    searchdrawerOverlay.classList.remove("active");
+    document.body.classList.remove("search-overflow-hidden");
+    }
+
+    searchBtn?.addEventListener("click", openMenu);
+
+    closeButton?.addEventListener("click", closeMenu);
+
+    searchdrawerOverlay?.addEventListener("click", function (event) {
+    if (event.target === searchdrawerOverlay) {
+    closeMenu();
+    }
+    });
+
+    });
+</script>

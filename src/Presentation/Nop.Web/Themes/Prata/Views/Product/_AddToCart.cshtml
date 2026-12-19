@@ -1,0 +1,232 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model ProductDetailsModel.AddToCartModel
+@using Nop.Core.Domain.Orders
+@if (Model.UpdatedShoppingCartItemId > 0)
+{
+    <input asp-for="UpdatedShoppingCartItemId" type="hidden" />
+}
+@if (!Model.DisableBuyButton || Model.CustomerEntersPrice)
+{
+    <div class="add-to-cart">
+        @if (Model.CustomerEntersPrice)
+        {
+            <div class="customer-entered-price">
+                <div class="price-input">
+                    <label asp-for="CustomerEnteredPrice" asp-postfix=":" class="enter-price-label"></label>
+                    @*round price*@
+                    <input asp-for="CustomerEnteredPrice" value="@Convert.ToInt32(Math.Ceiling(Model.CustomerEnteredPrice))" class="enter-price-input" />
+                </div>
+                <div class="price-range">
+                    @Model.CustomerEnteredPriceRange
+                </div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.MinimumQuantityNotification))
+        {
+            <div class="min-qty-notification">@Model.MinimumQuantityNotification</div>
+        }
+        @if (!Model.DisableBuyButton)
+        {
+            <div class="add-to-cart-panel">
+                <label asp-for="EnteredQuantity" asp-postfix=":" class="qty-label"></label>
+                @if (Model.AllowedQuantities.Count > 0)
+                {
+                    <select asp-for="EnteredQuantity" asp-items="Model.AllowedQuantities" id="product_enteredQuantity_@Model.ProductId" class="qty-dropdown" aria-label=@T("Products.Qty.AriaLabel")></select>
+                    <script asp-location="Footer">
+                                $(function () {
+                                    $('#product_enteredQuantity_@Model.ProductId').on('change', function () {
+                                        var data = {
+                                            productId: @Model.ProductId,
+                                            quantity: $('#product_enteredQuantity_@Model.ProductId')
+                                                .find(':selected')
+                                                .text()
+                                        };
+
+                                        $(document).trigger({
+                                            type: 'product_quantity_changed',
+                                            changedData: data
+                                        });
+                                    });
+                                });
+                    </script>
+                }
+                else
+                {
+                    <div class="quantity-selector d-flex">
+                        <button class="quantity-selector-button d-flex justify-content-center align-items-center" aria-label="Decreament">
+                            <svg focusable="false" width="10" height="2" class="icon icon--minus-big" viewBox="0 0 10 2">
+                                <path fill="currentColor" d="M0 0h10v2H0z"></path>
+                            </svg>
+                        </button>
+
+                        <input asp-for="EnteredQuantity"
+                               id="product_enteredQuantity_@Model.ProductId"
+                               class="qty-input"
+                               type="text"
+                               aria-label="@T("Products.Qty.AriaLabel")" />
+
+                        <button type="button"
+                                class="quantity-selector-button d-flex justify-content-center align-items-center"
+                                id="quantity-up-@Model.ProductId"
+                                aria-label="Increase quantity">
+
+                            <svg focusable="false"
+                                 width="10"
+                                 height="10"
+                                 class="icon icon--plus-big"
+                                 viewBox="0 0 10 10">
+                                <path fill-rule="evenodd"
+                                      clip-rule="evenodd"
+                                      d="M4 6v4h2V6h4V4H6V0H4v4H0v2h4z"
+                                      fill="currentColor">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                    <script asp-location="Footer">
+                                $(function () {
+
+                                    var quantityInput =
+                                        $('#product_enteredQuantity_@Model.ProductId');
+
+                                    // Increase quantity
+                                    $('#quantity-up-@Model.ProductId').on('click', function () {
+                                        changeProductQuantity(@Model.ProductId, 1, true);
+                                    });
+
+                                    // Decrease quantity
+                                    $('#quantity-down-@Model.ProductId').on('click', function () {
+                                        changeProductQuantity(@Model.ProductId, -1, true);
+                                    });
+
+                                    // Keyboard support
+                                    quantityInput.on('keydown', function (event) {
+
+                                        if (event.key === 'ArrowUp') {
+                                            changeProductQuantity(@Model.ProductId, 1, false);
+                                            event.preventDefault();
+                                        }
+
+                                        if (event.key === 'ArrowDown') {
+                                            changeProductQuantity(@Model.ProductId, -1, false);
+                                            event.preventDefault();
+                                        }
+
+                                        // When customer presses Enter, add product to cart
+                                        if (event.key === 'Enter') {
+                                            $('#add-to-cart-button-@Model.ProductId').trigger('click');
+                                            event.preventDefault();
+                                            return false;
+                                        }
+                                    });
+
+                                    // Quantity changed manually
+                                    quantityInput.on('input propertychange paste', function () {
+
+                                        var data = {
+                                            productId: @Model.ProductId,
+                                            quantity: quantityInput.val()
+                                        };
+
+                                        $(document).trigger({
+                                            type: 'product_quantity_changed',
+                                            changedData: data
+                                        });
+                                    });
+                                });
+
+                                function changeProductQuantity(productId, amount, triggerChange) {
+
+                                    var input =
+                                        $('#product_enteredQuantity_' + productId);
+
+                                    var oldValue = parseInt(input.val()) || 0;
+                                    var amountValue = parseInt(amount) || 0;
+                                    var newValue = oldValue + amountValue;
+
+                                    if (newValue < 1)
+                                        newValue = 1;
+
+                                    input.val(newValue);
+
+                                    var data = {
+                                        productId: productId,
+                                        quantity: input.val()
+                                    };
+
+                                    $(document).trigger({
+                                        type: 'product_quantity_changed',
+                                        changedData: data
+                                    });
+
+                                    if (triggerChange)
+                                        input.trigger('change');
+                                }
+                    </script>
+                }
+          
+            </div>
+            <div>
+                @{
+                    var addToCartText = "";
+                    if (Model.UpdatedShoppingCartItemId > 0 && Model.UpdateShoppingCartItemType.HasValue && Model.UpdateShoppingCartItemType.Value == ShoppingCartType.ShoppingCart)
+                    {
+                        addToCartText = T("ShoppingCart.AddToCart.Update").Text;
+                    }
+                    else
+                    {
+                        addToCartText = T("ShoppingCart.AddToCart").Text;
+                        if (Model.IsRental)
+                        {
+                            addToCartText = T("ShoppingCart.Rent").Text;
+                        }
+                        if (Model.AvailableForPreOrder)
+                        {
+                            addToCartText = T("ShoppingCart.PreOrder").Text;
+                        }
+                    }
+                    <button type="button" id="add-to-cart-button-@Model.ProductId" class="button-1 add-to-cart-button" data-productid="@Model.ProductId" onclick="AjaxCart.addproducttocart_details('@Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.ProductId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })', '#product-details-form');return false;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="16" viewBox="0 0 15 16" fill="none" class="me-2">
+                            <path d="M13.5561 10.1202C13.1631 12.0866 12.9662 13.0695 12.3171 13.7025C12.1971 13.8196 12.0668 13.9257 11.9292 14.0201C11.1805 14.5331 10.1779 14.5331 8.17271 14.5331H6.9286C4.92338 14.5331 3.92151 14.5331 3.17357 14.0209C3.03542 13.926 2.90566 13.8195 2.7857 13.7025C2.1351 13.0695 1.93751 12.0866 1.54452 10.1202C0.980275 7.29825 0.697788 5.88728 1.34765 4.8876C1.46539 4.70637 1.60284 4.53873 1.75748 4.38776C2.6108 3.55566 4.04884 3.55566 6.92714 3.55566H8.17345C11.051 3.55566 12.4898 3.55566 13.3431 4.38849C13.4975 4.5395 13.6347 4.70714 13.7522 4.88833C14.1262 5.46355 14.1913 6.17635 14.0713 7.21482" stroke="#fff" stroke-linecap="round"></path>
+                            <path d="M9.74599 7.21562C10.1502 7.21562 10.4778 6.88796 10.4778 6.48378C10.4778 6.07961 10.1502 5.75195 9.74599 5.75195C9.34181 5.75195 9.01416 6.07961 9.01416 6.48378C9.01416 6.88796 9.34181 7.21562 9.74599 7.21562Z" fill="#fff"></path>
+                            <path d="M5.35439 7.21562C5.75857 7.21562 6.08622 6.88796 6.08622 6.48378C6.08622 6.07961 5.75857 5.75195 5.35439 5.75195C4.95021 5.75195 4.62256 6.07961 4.62256 6.48378C4.62256 6.88796 4.95021 7.21562 5.35439 7.21562Z" fill="#fff"></path>
+                            <path d="M5.35645 3.55623V2.8244C5.35645 2.24212 5.58776 1.68369 5.99949 1.27195C6.41123 0.860217 6.96966 0.628906 7.55194 0.628906C8.13422 0.628906 8.69265 0.860217 9.10439 1.27195C9.51612 1.68369 9.74743 2.24212 9.74743 2.8244V3.55623" stroke="#fff" stroke-linecap="round"></path>
+                        </svg>
+                        @addToCartText
+                    </button>
+                }
+            </div>
+            if (!string.IsNullOrEmpty(Model.PreOrderAvailabilityStartDateTimeUserTime))
+            {
+                <div class="pre-order-availability-date">
+                    <label>@T("ShoppingCart.PreOrderAvailability"):</label>
+                    @Html.Raw(Model.PreOrderAvailabilityStartDateTimeUserTime)
+                </div>
+            }
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ProductDetailsAddInfo, additionalData = Model })
+    </div>
+}

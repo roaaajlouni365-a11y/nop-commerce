@@ -1,0 +1,70 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model PrivateMessageModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.ViewPM").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-private-messages");
+    NopHtml.AppendPageCssClassParts("html-private-message-view-page");
+}
+<div class="page private-messages private-message-view-page">
+    <div class="custom-container">
+
+    <div class="page-title">
+        <h1>@T("PrivateMessages.View.ViewMessage")</h1>
+    </div>
+    <div class="page-body">
+        <div class="view-message">
+            <ul class="message-head">
+                <li class="sender">
+                    <label>@T("PrivateMessages.View.From")</label>
+                    <span>@Model.CustomerFromName</span>
+                </li>
+                <li class="recipient">
+                    <label>@T("PrivateMessages.View.To")</label>
+                    <span>@Model.CustomerToName</span>
+                </li>
+                <li class="subject">
+                    <label>@T("PrivateMessages.View.Subject")</label>
+                    <span>@Model.Subject</span>
+                </li>
+            </ul>
+            <div class="message-body">
+                @Html.Raw(Model.Message)
+            </div>
+        </div>
+        <div class="buttons">
+            <button type="button" class="button-1 reply-pm-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.SEND_PM_REPLY, new { toCustomerId = Model.FromCustomerId, replyToMessageId = Model.Id })')">@T("PrivateMessages.View.ReplyButton")</button>
+
+            <button type="button" class="button-2 delete-pm-button border-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.DELETE_PM, new { privateMessageId = Model.Id })')">@T("PrivateMessages.View.DeleteButton")</button>
+
+            <button type="button" class="button-2 back-pm-button border-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.PRIVATE_MESSAGES)')">@T("PrivateMessages.View.BackButton")</button>
+        </div>
+    </div>
+    </div>
+</div>

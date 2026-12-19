@@ -1,0 +1,37 @@
+@using Nop.Core
+@inject IWorkContext tickWorkContext
+@using System.Text.Json
+@{
+    Layout = "_ColumnsOne";
+    var isArabic = (await tickWorkContext.GetWorkingLanguageAsync()).Rtl;
+    string L(string ar, string en) => isArabic ? ar : en;
+    NopHtml.AddTitleParts(L("TICK | وقتك، بطريقتك", "TICK | Your time. Your way."));
+    NopHtml.AppendPageCssClassParts("html-home-page");
+    var catalogPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "App_Data", "tick-catalog.json");
+    using var catalog = JsonDocument.Parse(await System.IO.File.ReadAllTextAsync(catalogPath));
+    var hero = catalog.RootElement.EnumerateArray().FirstOrDefault(p => p.GetProperty("Name").GetString()!.Contains("Waterbury"));
+    if (hero.ValueKind == JsonValueKind.Undefined) { hero = catalog.RootElement[0]; }
+}
+<div class="page home-page tick-home" dir="@(isArabic ? "rtl" : "ltr")">
+    <section class="tick-hero">
+        <div class="tick-hero-copy">
+            <p class="tick-intro">@L("TICK / مختارات الساعات", "TICK / Watch collection")</p>
+            <h1>@L("وقتك،", "Your time.")<br />@L("بطريقتك.", "Your way.")</h1>
+            <p class="tick-lead">@L("تفاصيل صغيرة تصنع فرقًا في كل يوم. اكتشف ساعتك بين الكلاسيكي والرياضي، أو دع مساعدنا الذكي يختار معك.", "Small details make every day your own. Explore classic and sport watches, or let our AI assistant help you choose.")</p>
+            <div class="tick-actions"><a class="tick-primary" href="/mens-watches">@L("اكتشف الساعات", "Explore watches")</a><a class="tick-secondary" href="/tick-assistant">@L("ساعدني أختار", "Help me choose")</a></div>
+            <div class="tick-hero-note"><span>Timex</span><p>@L("موديلات حقيقية، ومصدر واضح لكل اختيار.", "Real watch models. A clear source for every choice.")</p></div>
+        </div>
+        <a class="tick-hero-product" href="@hero.GetProperty("Url").GetString()">
+            <div class="tick-clock-ring" aria-hidden="true"></div>
+            <img src="@hero.GetProperty("Image").GetString()" alt="@hero.GetProperty("Name").GetString()" fetchpriority="high" />
+            <div class="tick-product-caption"><span>@hero.GetProperty("Sku").GetString()</span><span>@L("اكتشف التفاصيل", "Explore the details")</span></div>
+        </a>
+    </section>
+    <section class="tick-collections">
+        <div class="tick-section-heading"><h2>@L("لكل وقت، اختيار.", "A watch for every moment.")</h2><p>@L("أربع مجموعات. أسلوبك هو البداية.", "Four collections. Start with your style.")</p></div>
+        @await Component.InvokeAsync(typeof(HomepageCategoriesViewComponent))
+    </section>
+    <section class="tick-ai-banner"><div><p>@L("مساعد TICK الذكي", "The TICK AI assistant")</p><h2>@L("ساعة تناسبك،", "Find your watch.")<br />@L("بدون حيرة.", "Skip the guesswork.")</h2><p>@L("احكي لنا عن ميزانيتك، المناسبة والأسلوب اللي بتحبّه. نقارن المنتجات الموجودة ونرشّح لك خيارات مع سبب كل اختيار.", "Tell us your budget, occasion and preferred style. We compare watches in our catalog and explain each recommendation.")</p><a href="/tick-assistant" class="tick-primary">@L("اختار ساعتك مع AI", "Find your watch with AI")</a></div><div class="tick-chat-preview"><p>@L("«بدي ساعة هدية، بسوار جلد، وميزانيتي 100 دينار.»", "“A leather-strap watch for a gift, within 100 JOD.”")</p><p>@L("اختيارات من الكتالوج، بأسعار وروابط فعلية.", "Catalog choices with current prices and product links.")</p><span>@L("ذكاء اصطناعي محلي على جهازك", "Local AI running on your computer")</span></div></section>
+    <section class="tick-featured"><div class="tick-section-heading"><h2>@L("ابدأ من هنا.", "Start here.")</h2><p>@L("مختارات من مجموعات TICK.", "A selection from the TICK collections.")</p></div>@await Component.InvokeAsync(typeof(HomepageProductsViewComponent))</section>
+    <section class="tick-coupon"><strong>TICK10</strong><div><h2>@L("خصم 10% على طلب التجربة", "10% off your demo order")</h2><p>@L("استخدم الكود في السلة وشوف الخصم قبل إتمام الطلب.", "Apply the code in your cart to see your discount before checkout.")</p></div><a href="/cart">@L("اذهب للسلة", "View your cart")</a></section>
+</div>

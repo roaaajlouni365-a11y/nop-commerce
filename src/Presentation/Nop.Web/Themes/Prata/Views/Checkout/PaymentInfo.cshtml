@@ -1,0 +1,64 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model CheckoutPaymentInfoModel
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Checkout").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-checkout-page");
+    NopHtml.AppendPageCssClassParts("html-payment-info-page");
+}
+@await Component.InvokeAsync(typeof(CheckoutProgressViewComponent), new { step = CheckoutProgressStep.Payment })
+
+<div class="page checkout-page payment-info-page">
+    <div class="d-lg-flex justify-content-lg-end">
+        <div class="checkoutstep-wrapper">
+            <div class="page-title">
+                <h1>@T("Checkout.PaymentInfo")</h1>
+            </div>
+            <div class="page-body checkout-data">
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutPaymentInfoTop, additionalData = Model })
+                <div class="section payment-info">
+                    <form asp-route="@NopRouteNames.Standard.CHECKOUT_PAYMENT_INFO" method="post">
+                        <div asp-validation-summary="ModelOnly" class="message-error"></div>
+                        <div class="info">
+                            @await Component.InvokeAsync(Model.PaymentViewComponent)
+                        </div>
+                        <div class="buttons">
+                            <button type="submit" name="nextstep" class="button-1 payment-info-next-step-button w-100">@T("Checkout.NextButton")</button>
+                        </div>
+                    </form>
+                </div>
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutPaymentInfoBottom, additionalData = Model })
+              
+            </div>
+        </div>
+    </div>
+    <div class="order-wrapper">
+        @await Component.InvokeAsync(typeof(OrderSummaryViewComponent), "ShoppingCart")
+    </div>
+</div>

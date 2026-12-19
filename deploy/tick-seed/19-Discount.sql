@@ -1,0 +1,5 @@
+DELETE FROM dbo.[Discount];
+SET IDENTITY_INSERT dbo.[Discount] ON;
+INSERT INTO dbo.[Discount] ([Id],[Name],[CouponCode],[AdminComment],[DiscountTypeId],[UsePercentage],[DiscountPercentage],[DiscountAmount],[MaximumDiscountAmount],[StartDateUtc],[EndDateUtc],[RequiresCouponCode],[IsCumulative],[DiscountLimitationId],[LimitationTimes],[MaximumDiscountedQuantity],[AppliedToSubCategories],[IsActive],[VendorId]) VALUES (1,N'TICK welcome 10%',N'TICK10',NULL,20,1,10.0000,0.0000,NULL,NULL,NULL,1,0,0,1,NULL,0,1,NULL);
+INSERT INTO dbo.[Discount] ([Id],[Name],[CouponCode],[AdminComment],[DiscountTypeId],[UsePercentage],[DiscountPercentage],[DiscountAmount],[MaximumDiscountAmount],[StartDateUtc],[EndDateUtc],[RequiresCouponCode],[IsCumulative],[DiscountLimitationId],[LimitationTimes],[MaximumDiscountedQuantity],[AppliedToSubCategories],[IsActive],[VendorId]) VALUES (3,N'TICK selected watches',N'TICKSELECT',NULL,2,1,10.0000,0.0000,NULL,NULL,NULL,1,0,0,1,NULL,0,1,NULL);
+SET IDENTITY_INSERT dbo.[Discount] OFF;

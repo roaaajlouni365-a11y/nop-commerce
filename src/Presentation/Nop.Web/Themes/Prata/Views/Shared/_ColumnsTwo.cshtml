@@ -1,0 +1,145 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@inject Nop.Core.IWorkContext tickFilterContext
+@{
+    Layout = "_Root";
+}
+@{
+    //current category ID
+    var currentCategoryId = 0;
+    if (Url.ActionContext.RouteData.Values["controller"].ToString().Equals("catalog", StringComparison.InvariantCultureIgnoreCase) &&
+        Url.ActionContext.RouteData.Values["action"].ToString().Equals("category", StringComparison.InvariantCultureIgnoreCase))
+    {
+        currentCategoryId = Convert.ToInt32(Url.ActionContext.RouteData.Values["categoryId"].ToString());
+    }
+
+    //current manufacturer ID
+    var currentManufacturerId = 0;
+    if (Url.ActionContext.RouteData.Values["controller"].ToString().Equals("catalog", StringComparison.InvariantCultureIgnoreCase) &&
+        Url.ActionContext.RouteData.Values["action"].ToString().Equals("manufacturer", StringComparison.InvariantCultureIgnoreCase))
+    {
+        currentManufacturerId = Convert.ToInt32(Url.ActionContext.RouteData.Values["manufacturerId"].ToString());
+    }
+
+    //current product ID
+    var currentProductId = 0;
+    if (Url.ActionContext.RouteData.Values["controller"].ToString().Equals("product", StringComparison.InvariantCultureIgnoreCase) &&
+        Url.ActionContext.RouteData.Values["action"].ToString().Equals("productdetails", StringComparison.InvariantCultureIgnoreCase))
+    {
+        currentProductId = Convert.ToInt32(Url.ActionContext.RouteData.Values["productId"].ToString());
+    }
+}
+
+@await RenderSectionAsync("Breadcrumb", false)
+<div class="mobile-toolbar">
+    <button type="button" class="tick-filter-toggle" aria-expanded="false" aria-controls="facet-filters" data-show="Show filter" data-hide="Hide filter" data-show-ar="إظهار الفلاتر" data-hide-ar="إخفاء الفلاتر">
+
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="me-2" viewBox="0 0 21 12" fill="none">
+            <path d="M1.32227 0.257324C1.12335 0.257324 0.932588 0.336342 0.791935 0.476994C0.651283 0.617646 0.572266 0.808412 0.572266 1.00732C0.572266 1.20624 0.651283 1.397 0.791935 1.53765C0.932588 1.67831 1.12335 1.75732 1.32227 1.75732H19.8223C20.0212 1.75732 20.2119 1.67831 20.3526 1.53765C20.4932 1.397 20.5723 1.20624 20.5723 1.00732C20.5723 0.808412 20.4932 0.617646 20.3526 0.476994C20.2119 0.336342 20.0212 0.257324 19.8223 0.257324H1.32227ZM4.57227 6.00732C4.57227 5.80841 4.65128 5.61765 4.79194 5.47699C4.93259 5.33634 5.12335 5.25732 5.32227 5.25732H15.8223C16.0212 5.25732 16.2119 5.33634 16.3526 5.47699C16.4932 5.61765 16.5723 5.80841 16.5723 6.00732C16.5723 6.20624 16.4932 6.397 16.3526 6.53765C16.2119 6.67831 16.0212 6.75732 15.8223 6.75732H5.32227C5.12335 6.75732 4.93259 6.67831 4.79194 6.53765C4.65128 6.397 4.57227 6.20624 4.57227 6.00732ZM8.57227 10.9453C8.57227 10.7464 8.65128 10.5556 8.79194 10.415C8.93259 10.2743 9.12335 10.1953 9.32227 10.1953H11.8223C12.0212 10.1953 12.2119 10.2743 12.3526 10.415C12.4932 10.5556 12.5723 10.7464 12.5723 10.9453C12.5723 11.1442 12.4932 11.335 12.3526 11.4757C12.2119 11.6163 12.0212 11.6953 11.8223 11.6953H9.32227C9.12335 11.6953 8.93259 11.6163 8.79194 11.4757C8.65128 11.335 8.57227 11.1442 8.57227 10.9453Z" fill="#181B48"></path>
+        </svg><span>Show filter</span>
+    </button>
+</div>
+
+<div class="custom-container">
+    <div class="product-facet">
+        <aside class="side-2" id="facet-filters">
+            <div class="drawer-header d-flex justify-content-between align-items-center d-lg-none">
+                <p class="drawer-title mb-0">Filters</p>
+                <button type="button" class="drawer-close-button filter-close" data-action="close" title="Close">
+                    <svg focusable="false" width="14" height="14" class="icon icon--close" viewBox="0 0 14 14">
+                        <path d="M13 13L1 1M13 1L1 13" stroke="currentColor" stroke-width="2" fill="none"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="drawer-content">
+
+            @if (IsSectionDefined("left"))
+            {
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LeftSideColumnBefore })
+                @await RenderSectionAsync("left")
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LeftSideColumnAfter })
+            }
+            else
+            {
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LeftSideColumnBefore })
+                @await RenderSectionAsync("CatalogFilters", false)
+         
+                @await Component.InvokeAsync(typeof(CategoryNavigationViewComponent), new { currentCategoryId = currentCategoryId, currentProductId = currentProductId })
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LeftSideColumnAfterCategoryNavigation })
+                @* Watch brand is available as a real specification filter above. *@
+                @await Component.InvokeAsync(typeof(VendorNavigationViewComponent))
+                
+                
+               
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LeftSideColumnAfter })
+            }
+            
+            </div>
+        </aside>
+        <section class="center-2">
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.MainColumnBefore })
+            @RenderBody()
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.MainColumnAfter })
+        </section>
+    </div>
+</div>
+<div class="filter-overlay"></div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toggle = document.querySelector('.tick-filter-toggle');
+    const facet = document.querySelector('.product-facet');
+    const drawer = document.querySelector('#facet-filters');
+    const overlay = document.querySelector('.filter-overlay');
+    const close = document.querySelector('.filter-close');
+    if (!toggle || !facet || !drawer) return;
+    const arabic = document.documentElement.dir === 'rtl';
+    const setOpen = function (open) {
+        const mobile = window.matchMedia('(max-width: 1000px)').matches;
+        facet.classList.toggle('tick-filters-open', open);
+        drawer.classList.toggle('active', open && mobile);
+        overlay.classList.toggle('active', open && mobile);
+        document.body.classList.toggle('filter-hidden', open && mobile);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.querySelector('span').textContent = open
+            ? (arabic ? toggle.dataset.hideAr : toggle.dataset.hide)
+            : (arabic ? toggle.dataset.showAr : toggle.dataset.show);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    close?.addEventListener('click', () => setOpen(false));
+    overlay?.addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+    if (new URLSearchParams(location.search).has('specs')) setOpen(true);
+});
+</script>
+
+
+
+
+

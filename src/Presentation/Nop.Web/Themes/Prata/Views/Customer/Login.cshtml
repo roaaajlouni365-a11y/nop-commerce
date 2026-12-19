@@ -1,0 +1,256 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model LoginModel
+@using Nop.Core.Domain.Customers
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Login").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-login-page");
+
+    //register URL with return URL (if specified)
+    var registerUrl = Url.RouteUrl(NopRouteNames.Standard.REGISTER, new { returnUrl = this.Context.Request.Query["returnUrl"] }, webHelper.GetCurrentRequestProtocol());
+}
+
+
+<div class="page login-page login-bg">
+    <div class="custom-container">
+        <div class="form-container">
+            <div class="page-title">
+                <h1>@T("Account.Login.Welcome")</h1>
+            </div>
+            @await Html.PartialAsync("_ExternalAuthentication.Errors")
+            <div class="page-body">
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LoginTop, additionalData = Model })
+                <div class="customer-blocks">
+                    <ul class="nav nav-tabs d-flex justify-content-between pb-3 mb-5" id="LoginTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active bg-transparent border-0 p-0"
+                                    id="login-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#loginpanel"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="loginpanel"
+                                    aria-selected="true">
+                                @T("Account.Login")
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link bg-transparent border-0 p-0"
+                                    id="register-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#registerpanel"
+                                    type="button"
+                                    role="tab"
+                                    aria-controls="registerpanel"
+                                    aria-selected="false">
+                                @T("Account.Register")
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active"
+                             id="loginpanel"
+                             role="tabpanel"
+                             aria-labelledby="login-tab">
+
+                            <div class="returning-wrapper fieldset mb-50">
+                                <form asp-route="@NopRouteNames.General.LOGIN" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="off">
+                                    <div asp-validation-summary="ModelOnly" class="message-error">@T("Account.Login.Unsuccessful")</div>
+                                    <h2 class="title p-0">
+                                        @T("Account.Login.ReturningCustomer")
+                                    </h2>
+                                    <div class="form-fields">
+                                        <div class="inputs" data-mode="email" style="display: none;">
+                                        @if (Model.UsernamesEnabled)
+                                        {
+                                            
+                                                <label asp-for="Username"  class="input-label"></label>
+                                                <input asp-for="Username" class="username input-field" autofocus="autofocus" />
+                                                <span asp-validation-for="Username"></span>
+                                           
+                                        }
+                                        else
+                                        {
+                                           
+                                                <label asp-for="Email"  class="input-label"></label>
+                                                <input asp-for="Email" class="email input-field" autofocus="autofocus" />
+                                                <span asp-validation-for="Email"></span>
+                                           
+                                        }
+                                        </div>
+                        @if (Model.LoginByPhone)
+                        {
+                            <div class="inputs" data-mode="phone" style="display: none;">
+                                
+                                <label asp-for="Phone" asp-postfix=":" class="input-label"></label>
+                                                <input asp-for="Phone" class="phone input-field"/> 
+                                <span asp-validation-for="Phone"></span>
+                            </div>
+                        }
+                                        <div class="inputs" data-mode="email" style="display: none;">
+                                            <label asp-for="Password" class="input-label tick-login-password-label"></label>
+                                            <div class="login-password">
+                                                <input asp-for="Password" class="password input-field" placeholder=""/>
+                                                <span class="password-eye"></span>
+                                            </div>
+                                            
+                                            <span asp-validation-for="Password"></span>
+                                        </div>
+                                        <div class="inputs reversed d-flex justify-content-between align-items-center flex-column flex-sm-row gap-2" data-mode="email" style="display: none;">
+                                            <div>
+                                                <input asp-for="RememberMe" class="me-1"/>
+                                                <label asp-for="RememberMe"></label>
+                                          
+                                            </div>
+                                            <span class="forgot-password">
+                                                <a asp-route="@NopRouteNames.Standard.PASSWORD_RECOVERY">@T("Account.Login.ForgotPassword")</a>
+                                            </span>
+                                        </div>
+                                        @if (Model.DisplayCaptcha)
+                                        {
+                                            <nop-captcha />
+                                        }
+                                    </div>
+                                    <div class="buttons">
+                                        <button type="submit" class="button-1 login-button w-100">@T("Account.Login.LoginButton")</button>
+                       @* Mode switcher *@
+                        <div class="mode-switcher" data-mode-root>
+                            <button type="button" data-set-mode="email" style="display: none;" class="mode-button" id="emailModeBtn">@T("Account.Login.EmailMode")</button>
+                            @if(Model.LoginByPhone)
+                            {
+                                <button type="button" data-set-mode="phone" style="display: none;" class="mode-button" id="phoneModeBtn">@T("Account.Login.PhoneMode")</button>
+                            }
+                            <input asp-for="LoginByPhone" id="LoginByPhone" class="mode-checkbox" style="display: none;" />
+                        </div>                                  
+                      </div>
+                                </form>
+                            </div>
+
+                        </div>
+
+                        <div class="tab-pane fade"
+                             id="registerpanel"
+                             role="tabpanel"
+                             aria-labelledby="register-tab">
+
+                            @if (Model.RegistrationType == UserRegistrationType.Disabled)
+                            {
+                                <div class="new-wrapper mb-50">
+                                    <h2 class="title">
+                                        @T("Account.Register")
+                                    </h2>
+                                    <div class="text">
+                                        @T("Account.Register.Result.Disabled")
+                                    </div>
+                                </div>
+                            }
+                            else if (Model.CheckoutAsGuest)
+                            {
+                                <div class="new-wrapper checkout-as-guest-or-register-block mb-50">
+                                    <h2 class="title">
+                                        @T("Account.Login.CheckoutAsGuestOrRegister")
+                                    </h2>
+                                    <div class="text">
+                                        @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "CheckoutAsGuestOrRegister" })
+                                    </div>
+                                    <div class="buttons">
+                                        <button type="button" class="button-1 border-button checkout-as-guest-button w-100" onclick="location.href='@Url.RouteUrl(NopRouteNames.Standard.CHECKOUT)'">@T("Account.Login.CheckoutAsGuest")</button>
+                                        <button type="button" class="button-1 register-button w-100" onclick="location.href='@registerUrl'">@T("Account.Register")</button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="new-wrapper register-block mb-50">
+                                    <h2 class="title">
+                                        @T("Account.Login.NewCustomer")
+                                    </h2>
+                                    <div class="text">
+                                        @T("Account.Login.NewCustomerText")
+                                    </div>
+                                    <div class="buttons">
+                                        <button type="button" class="button-1 register-button w-100" onclick="location.href='@registerUrl'">@T("Account.Register")</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="external-authentication">
+                    @await Component.InvokeAsync(typeof(ExternalMethodsViewComponent), "ExternalAuthentication")
+                </div>
+                @await Component.InvokeAsync(typeof(TopicBlockViewComponent), new { systemName = "LoginRegistrationInfo" })
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.LoginBottom, additionalData = Model })
+            </div>
+        </div>
+    </div>
+</div>
+
+<script asp-location="Footer">
+    $(function() {
+
+        const checkbox = $("#LoginByPhone");
+        const root = $("[data-mode-root]");
+
+        function applyMode() {
+            const isPhone = checkbox.prop("checked");
+            const mode = isPhone ? "phone" : "email";
+
+            $("[data-mode]").hide();
+            $(`[data-mode="${mode}"]`).show();
+
+            $("#emailModeBtn").toggle(isPhone);
+            $("#phoneModeBtn").toggle(!isPhone);
+
+            const firstInput = $(`[data-mode="${mode}"]`).find("input").first();
+            firstInput.focus();
+        }
+
+        root.on("click", "[data-set-mode]", function() {
+            const mode = $(this).data("set-mode");
+            checkbox.prop("checked", mode === "phone");
+            applyMode();
+        });
+
+        // password toggle
+        $(".password-eye").on("click", function() {
+            const password = $("#@Html.IdFor(m => m.Password)");
+            const type = password.attr("type") === "password" ? "text" : "password";
+            password.attr("type", type);
+            $(this).toggleClass("password-eye-open");
+        });
+
+        applyMode();
+    });
+</script>

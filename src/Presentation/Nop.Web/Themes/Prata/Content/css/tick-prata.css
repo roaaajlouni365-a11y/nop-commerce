@@ -1,0 +1,5 @@
+:root{--primary-color:#171717;--secondary-color:#9b7a32;--bg-color:#faf9f6}
+.header-lower .tick-prata-logo{color:#fff}.tick-prata-logo{font:800 34px/1.2 Arial,sans-serif;letter-spacing:4px}.tick-prata-logo span{color:#c5a65d}
+html[lang="en"] .tick-ar-only{display:none!important}html[lang="ar"] .tick-en-only{display:none!important}
+.tick-prata-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#f5f1e8;padding:48px max(6%,24px);gap:30px;margin-bottom:48px}.tick-prata-hero h1{font-size:clamp(36px,5vw,70px);line-height:1.1;margin:16px 0}.tick-prata-hero p{max-width:490px;font:16px/1.8 Arial,sans-serif}.tick-prata-hero img{width:100%;max-height:420px;object-fit:contain;mix-blend-mode:multiply}.tick-prata-hero a.tick-cta{display:inline-block;padding:13px 22px;background:#171717;color:#eddaab;margin:14px 8px 0 0}.tick-prata-hero .eyebrow{color:#876823;letter-spacing:3px;font-size:12px;font-weight:700}
+@media(max-width:600px){.tick-prata-hero{grid-template-columns:1fr;padding:30px 24px}.tick-prata-hero img{max-height:290px}}

@@ -1,0 +1,278 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model SearchModel
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("Plugins.Misc.Forums.PageTitle.Search").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-forum-search-page");
+}
+
+<script asp-location="Footer">
+    $(function() {
+        toggleAdvancedSearch();
+        $('#advs').on('click', function () {
+            toggleAdvancedSearch();
+        });
+    });
+    function toggleAdvancedSearch() {
+        if ($('#advs').is(':checked')) {
+            $('#advanced-search').show();
+        }
+        else {
+            $('#advanced-search').hide();
+        }
+    }
+</script>
+@await Component.InvokeAsync(typeof(ForumBreadcrumbViewComponent))
+<div class="page forum-search-page">
+    <div class="custom-container">
+    <div class="page-title">
+        <h1>@T("Plugins.Misc.Forums.Search")</h1>
+    </div>
+    <div class="page-body">
+        <div class="search-input maxwidth-6">
+            <form asp-route="@ForumDefaults.Routes.Public.BOARDS_SEARCH" method="get">
+                <section class="fieldset">
+                    <div class="form-fields">
+                        <div class="basic-search">
+                            <div class="inputs">
+                               
+                                <input type="text" name="searchterms" id="searchterms" class="forum-search-text input-field" value="@Model.SearchTerms" />
+                              <label for="searchterms" class="input-label">@T("Plugins.Misc.Forums.Search.SearchKeyword")</label>
+                            </div>
+                            <div class="inputs reversed">
+                                <input @(Model.ShowAdvancedSearch ? "checked=\"checked\"" : "") id="advs" name="advs" type="checkbox" value="true">
+                                <label for="advs">@T("Plugins.Misc.Forums.Search.AdvancedSearch")</label>
+                            </div>
+                        </div>
+                        <div class="advanced-search" id="advanced-search" style="display: none;">
+                            <div class="inputs">
+                               
+                             <div class="select-wrapper">                           
+                               <select name="forumId" id="forumId" asp-items="@(new SelectList(Model.ForumList, "Value", "Text", Model.ForumIdSelected))"></select>
+                                 <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                                <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                                <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                            </div>
+                            <label for="forumId" class="input-label">@T("Plugins.Misc.Forums.Search.SearchInForum")</label>
+                      </div>
+                            <div class="inputs">
+                                   <div class="select-wrapper">
+                                <select name="within" id="within" asp-items="@(new SelectList(Model.WithinList, "Value", "Text", Model.WithinSelected))"></select>
+                               <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+ </div>
+ <label for="within" class="input-label">@T("Plugins.Misc.Forums.Search.SearchWithin")</label>                           
+ </div>
+                            <div class="inputs">
+              <div class="select-wrapper">                  
+                                <select name="limitDays" id="limitDays" asp-items="@(new SelectList(Model.LimitList, "Value", "Text", Model.LimitDaysSelected))"></select>
+ <svg class="icon icon--chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="12" viewBox="0 0 16 12" fill="none">
+                                            <path d="M3.84762 11.8252C4.04288 12.0204 4.35946 12.0204 4.55472 11.8252L7.7367 8.6432C7.93196 8.44793 7.93196 8.13135 7.7367 7.93609C7.54144 7.74083 7.22486 7.74083 7.02959 7.93609L4.20117 10.7645L1.37275 7.93609C1.17749 7.74083 0.860905 7.74083 0.665643 7.93609C0.470381 8.13135 0.470381 8.44793 0.665643 8.6432L3.84762 11.8252ZM3.70117 0.633789V11.4716H4.70117V0.633789H3.70117Z" fill="#181B48"></path>
+                                            <path d="M12.2871 0.280236C12.0919 0.0849743 11.7753 0.0849743 11.58 0.280236L8.39806 3.46221C8.2028 3.65747 8.2028 3.97406 8.39806 4.16932C8.59333 4.36458 8.90991 4.36458 9.10517 4.16932L11.9336 1.34089L14.762 4.16932C14.9573 4.36458 15.2739 4.36458 15.4691 4.16932C15.6644 3.97406 15.6644 3.65747 15.4691 3.46221L12.2871 0.280236ZM11.4336 0.633789V11.4716H12.4336V0.633789H11.4336Z" fill="#181B48"></path>
+                                        </svg>
+                                    </div>
+ <label for="limitDays" class="input-label">@T("Plugins.Misc.Forums.Search.LimitResultsToPrevious")</label>                         
+   </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="buttons">
+                    <button type="submit" class="button-1 forum-search-button w-100">@T("Plugins.Misc.Forums.SearchButton")</button>
+                </section>
+            </form>
+        </div>
+        <div class="search-error">
+            @Model.Error
+        </div>
+        <div class="search-results">
+            @{
+                var searchterms = Model.SearchTerms;
+                string advs = null;
+                string within = null;
+                string limitDays = null;
+                string forumId = null;
+
+                if (Model.ShowAdvancedSearch)
+                {
+                    advs = "true";
+                    within = Model.WithinSelected.ToString();
+                    limitDays = Model.LimitDaysSelected.ToString();
+                    forumId = Model.ForumIdSelected.ToString();
+                }
+
+                var pager = await Html.PagerAsync(new PagerModel(localizationService)
+                {
+                    PageSize = Model.TopicPageSize,
+                    TotalRecords = Model.TopicTotalRecords,
+                    PageIndex = Model.TopicPageIndex,
+                    ShowTotalSummary = false,
+                    RouteActionName = ForumDefaults.Routes.Public.BOARDS_SEARCH,
+                    RouteValues = new Nop.Plugin.Misc.Forums.Public.Factories.ForumModelFactory.ForumSearchRouteValues { Advs = advs, Searchterms = searchterms, ForumId = forumId, Within = within, LimitDays = limitDays },
+                });
+            }
+           @if (!string.IsNullOrEmpty(await pager.RenderHtmlContentAsync()))
+            {
+                <div class="pager upper">
+                    @pager
+                </div>
+            }
+            @if (Model.NoResultsVisisble)
+            {
+                <div class="no-result">
+                    @T("Plugins.Misc.Forums.SearchNoResultsText")
+                </div>
+            }
+            <div class="forums-table-section topic-group">
+                @if (Model.SearchResultsVisible)
+                {
+                    <div class="table-wrapper">
+                        <table class="forum-table">
+                            <colgroup>
+                                <col class="colwidth1" />
+                                <col />
+                                <col class="colwidth1" />
+                                <col class="colwidth1" />
+                                @if (Model.AllowPostVoting)
+                                {
+                                    <col class="colwidth1" />
+                                }
+                                <col class="colwidth1" />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th class="topic-details" colspan="2">
+                                        @T("Plugins.Misc.Forums.TopicTitle")
+                                    </th>
+                                    <th class="replies">
+                                        @T("Plugins.Misc.Forums.Replies")
+                                    </th>
+                                    <th class="views">
+                                        @T("Plugins.Misc.Forums.Views")
+                                    </th>
+                                    @if (Model.AllowPostVoting)
+                                    {
+                                        <th class="votes">
+                                            @T("Plugins.Misc.Forums.Votes")
+                                        </th>
+                                    }
+                                    <th class="latest-post">
+                                        @T("Plugins.Misc.Forums.LatestPost")
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var topic in @Model.ForumTopics)
+                                {
+                                    var topicType = "post";
+                                    var topicText = string.Empty;
+                                    switch (topic.ForumTopicType)
+                                    {
+                                        case ForumTopicType.Normal:
+                                            topicType = "post";
+                                            break;
+                                        case ForumTopicType.Sticky:
+                                            topicType = "sticky";
+                                            topicText = $"[{T("Plugins.Misc.Forums.Sticky")}]";
+                                            break;
+                                        case ForumTopicType.Announcement:
+                                            topicType = "announcement";
+                                            topicText = $"[{T("Plugins.Misc.Forums.Announcement")}]";
+                                            break;
+                                        default:
+                                            topicType = "post";
+                                            break;
+                                    }
+                                    <tr>
+                                        <td class="image">
+                                            <div class="@topicType"></div>
+                                        </td>
+                                        <td class="topic-details">
+                                            <div class="topic-title">
+                                                @Html.RouteLink(topic.Subject, ForumDefaults.Routes.Public.TOPIC_SLUG, new { id = topic.Id, slug = topic.SeName })
+                                                @if (!string.IsNullOrEmpty(topicText))
+                                                {
+                                                    <span class="topic-type">@topicText</span>
+                                                }
+                                            </div>
+                                            @if (topic.NumPosts > Model.PostsPageSize)
+                                            {
+                                                <div class="topic-pager">
+                                                    @await Html.PartialAsync("~/Plugins/Misc.Forums/Public/Views/_ForumPager.cshtml", topic)
+                                                </div>
+                                            }
+                                            <div class="topic-starter">
+                                                @if (topic.CustomerId > 0)
+                                                {
+                                                    <label>@T("Plugins.Misc.Forums.Author"):</label>
+                                                    if (topic.AllowViewingProfiles)
+                                                    {
+                                                        @Html.RouteLink(topic.CustomerName, NopRouteNames.Standard.CUSTOMER_PROFILE, new { Id = topic.CustomerId })
+                                                    }
+                                                    else
+                                                    {
+                                                        @topic.CustomerName
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                        <td class="replies">
+                                            @topic.NumReplies
+                                        </td>
+                                        <td class="views">
+                                            @topic.Views
+                                        </td>
+                                        @if (Model.AllowPostVoting)
+                                        {
+                                            <td class="votes">
+                                                @topic.Votes
+                                            </td>
+                                        }
+                                        <td class="latest-post">
+                                            @await Component.InvokeAsync(typeof(ForumLastPostViewComponent), new { forumPostId = topic.LastPostId, showTopic = false })
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            @if (!string.IsNullOrEmpty(await pager.RenderHtmlContentAsync()))
+            {
+                <div class="pager lower">
+                    @pager
+                </div>
+            }
+        </div>
+    </div>
+</div>

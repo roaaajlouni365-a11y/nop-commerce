@@ -1,0 +1,83 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model SendPrivateMessageModel
+@{    
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.SendPM").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-private-messages");
+    NopHtml.AppendPageCssClassParts("html-private-message-send-page");
+}
+
+<form asp-route="@NopRouteNames.Standard.SEND_PM" method="post">
+    <div class="custom-container">
+    <div asp-validation-summary="ModelOnly" class="message-error"></div>
+    <div class="page private-messages private-message-send-page">
+        <div class="page-title">
+            <h1>@T("PrivateMessages.Send.PostMessage")</h1>
+        </div>
+        <div class="page-body maxwidth-6">
+            <input type="hidden" asp-for="ToCustomerId" />
+            <input type="hidden" asp-for="ReplyToMessageId"/>
+            <section class="fieldset">
+                <div class="form-fields">
+                    <div class="inputs">
+                        <label>@T("PrivateMessages.Send.To")</label>
+                        @if (Model.AllowViewingToProfile)
+                        {
+                            <a href="@Url.RouteUrl(NopRouteNames.Standard.CUSTOMER_PROFILE, new { id = Model.ToCustomerId })">@(Model.CustomerToName)</a>
+                        }
+                        else
+                        {
+                            <span>@Model.CustomerToName</span>
+                        }
+                    </div>
+                    <div class="inputs">
+                        <input asp-for="Subject" class="pm-title-text input-field" />
+                        <label class="input-label">@T("PrivateMessages.Send.Subject")</label>
+                        <span asp-validation-for="Subject"></span>
+                    </div>
+                    <div class="inputs message">
+                     
+                       <div class="inputs">
+                             <textarea asp-for="Message" class="input-field"></textarea>
+                             <label class="input-label">@T("PrivateMessages.Send.Message")</label>
+                                             <span asp-validation-for="Message"></span>
+
+                             </div>
+                      
+                    </div>
+                </div>
+            </section>
+            <section class="buttons">
+                <button type="submit" class="button-1 send-pm-button">@T("PrivateMessages.Send.SendButton")</button>
+                <button type="button" class="button-1 border-button cancel-pm-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.PRIVATE_MESSAGES)')">@T("PrivateMessages.Send.CancelButton")</button>
+            </section>
+        </div>
+    </div>
+    </div>
+</form>

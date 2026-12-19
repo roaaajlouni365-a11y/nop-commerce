@@ -1,0 +1,35 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+<div class="search-box forum-search-box">
+    <form asp-route="@ForumDefaults.Routes.Public.BOARDS_SEARCH" method="get">
+        <div class="basic">
+            <input type="text" class="search-box-text" id="forums-small-searchterms" name="searchterms" placeholder="@T("Plugins.Misc.Forums.SearchForumsTooltip")" />
+            <button type="submit" class="button-2 search-box-button">@T("Plugins.Misc.Forums.SearchButton")</button>
+        </div>
+        <div class="advanced">
+            @Html.RouteLink(T("Plugins.Misc.Forums.AdvancedSearch").Text, ForumDefaults.Routes.Public.BOARDS_SEARCH, new { advs = true }, new { title = T("Plugins.Misc.Forums.AdvancedSearch").Text })
+        </div>
+    </form>
+</div>

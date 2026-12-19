@@ -1,0 +1,139 @@
+@*
+    // *   * *****  ***   **** *   *  ***  ****
+    // **  * *     *   * *     ** ** *   * *   *
+    // * * * ****  *   *  ***  * * * ***** ****
+    // *  ** *     *   *     * *   * *   * *  *
+    // *   * *****  ***  ****  *   * *   * *   *
+    // ****************************************************************************
+    // * Prata by NeoSmar Solutions LLP                                           *
+    // * Copyright (c) NeoSmar Solutions LLP. All Rights Reserved.                *
+    // *                                                                          *
+    // * This software is licensed. Use and permitted customization are           *
+    // * governed by the applicable product licence grant and accepted EULA.      *
+    // * This notice does not replace those terms or change an earlier grant.     *
+    // * Third-party components remain subject to their own licence terms.        *
+    // *                                                                          *
+    // * EULA: https://apps.neosmar.com/eula                                      *
+    // * Products: https://apps.neosmar.com                                       *
+    // * Product requests: https://apps.neosmar.com/boards                        *
+    // * Licence notices: legal@neosmar.com                                       *
+    // * Contact: contact@neosmar.com                                             *
+    // * Website: https://neosmar.com                                             *
+    // ****************************************************************************
+*@
+
+@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+
+@inject IWorkContext workContext
+
+<footer class="footer">
+    <div class="footer-corner"></div>  
+    <div class="custom-container">
+        <section class="footer-upper">
+            @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+            <div class="footer-block follow-us">
+                @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+
+                <div class="social">
+                    <h2 class="title">
+                        @T("Footer.FollowUs")
+                    </h2>
+                    @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+                </div>
+            </div>
+        </section>
+        <section class="footer-lower">
+            <div class="footer-info">
+                <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+                @if (Model.DisplayTaxShippingInfoFooter)
+                {
+                    var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    <span class="footer-tax-shipping">
+                        @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                    </span>
+                }
+            </div>
+             @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+
+            @if (!Model.HidePoweredByNopCommerce)
+            {
+                <div class="footer-powered-by">
+                    @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                    Please find more info at https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                    Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                </div>
+            }
+        </section>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+    </div>
+</footer>
+
+<script asp-location="Footer">
+    $(function() {
+    // First block open by default
+    $('.block:first .listbox').show();
+    $('.block:first .title').addClass('active');
+    $('.block .title').on('click', function () {
+    var e = window, a = 'inner';
+    if (!('innerWidth' in window)) {
+    a = 'client';
+    e = document.documentElement || document.body;
+    }
+    var result = { width: e[a + 'Width'], height: e[a + 'Height'] };
+    $(this).siblings('.listbox').slideToggle('slow');
+    $(this).toggleClass("active");
+    });
+    });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const updateField = (field) => {
+        field.classList.toggle(
+            "is-filled",
+            field.value.trim() !== ""
+        );
+    };
+
+    const initFields = (container = document) => {
+        container.querySelectorAll(".input-field")
+            .forEach(field => {
+
+                // Initialize existing value
+                updateField(field);
+
+                // Avoid duplicate event listeners
+                if (!field.dataset.hasValueInitialized) {
+
+                    field.addEventListener("input", () => {
+                        updateField(field);
+                    });
+
+                    field.addEventListener("change", () => {
+                        updateField(field);
+                    });
+
+                    field.dataset.hasValueInitialized = "true";
+                }
+            });
+    };
+
+    // Initialize existing fields immediately
+    initFields();
+
+    // Handle dynamically loaded fields
+    const observer = new MutationObserver(() => {
+        initFields();
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+});
+</script>
